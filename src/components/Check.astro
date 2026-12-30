@@ -47,7 +47,7 @@ const opensOn = 'before';
       <p class="mt-[18px] mb-[26px] text-lg">Et sent afbud kan flytte spillere på flere hold, og så skal rækkefølgen passe igen. Nembadminton tjekker opstillingen, hver gang du ændrer den, og viser, hvilke spillere du skal se på.</p>
       <div role="group" aria-label="Vis opstillingen før og efter byttet" class="grid gap-3">
         {states.map(({ id, caption, pressedColour }) => (
-          <button type="button" data-show={id} aria-pressed={String(id === opensOn)} class:list={['box cursor-pointer px-5 py-4 text-left leading-[1.4] font-medium hover:not-aria-pressed:bg-pale', pressedColour]}>{caption}</button>
+          <button type="button" data-show={id} aria-pressed={String(id === opensOn)} class:list={['box cursor-pointer px-5 py-4 text-left leading-[1.4] font-medium hover:not-aria-pressed:bg-faint', pressedColour]}>{caption}</button>
         ))}
       </div>
     </div>

@@ -5,7 +5,8 @@
  * outlines and round corners. Every section takes its colours, type, buttons
  * and frames from here; only a section's own layout belongs in its component.
  *
- *   Colours   bg-brand, bg-pale, bg-fejl, bg-ok (Tailwind utilities)
+ *   Colours   bg-brand, bg-pale, bg-faint, bg-fejl, bg-ok (Tailwind
+ *             utilities)
  *   .section  centred page width with the shared padding; put the background
  *             colour on an element around it
  *   .btn      black pill; add .btn-alt for white, .btn-small in the menu
@@ -34,6 +35,8 @@
   --font-sans: 'Rubik', system-ui, sans-serif;
   --color-brand: #2f88ff;
   --color-pale: #d8e9ff;
+  /* Between white and pale: a hovered white box on a pale section. */
+  --color-faint: #eef5ff;
   /* The app's own colours: only for its "Fejl" and "OK". */
   --color-fejl: #ff6685;
   --color-ok: #48c78e;

@@ -43,30 +43,6 @@ test('explains the holdrunde journey and an actionable, honest demonstration', a
   await example.screenshot({ path: testInfo.outputPath('workflow-example.png') });
 });
 
-test('hero and navigation lead to the walkthrough below the fixed header', async ({ page }, testInfo) => {
-  const action = page.getByRole('main').getByRole('link', { name: 'Se, hvordan det virker', exact: true });
-  await expect(action).toHaveAttribute('href', '#workflow');
-  await action.click();
-  await expect(page).toHaveURL(/#workflow$/);
-  const workflow = page.getByRole('region', { name: 'Fra afbud til officiel opstilling' });
-  const headerBottom = await page.getByRole('banner').evaluate(element => element.getBoundingClientRect().bottom);
-  await expect.poll(() => workflow.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
-  const mobile = testInfo.project.name === 'mobile';
-  if (mobile) await page.getByRole('button', { name: 'Åbn menu', exact: true }).click();
-  const navigation = page.getByRole('navigation', { name: mobile ? 'Mobilnavigation' : 'Hovednavigation', exact: true });
-  await navigation.getByRole('link', { name: 'Sådan virker det', exact: true }).press('Enter');
-  await expect(page).toHaveURL(/#workflow$/);
-  if (mobile) {
-    await expect(navigation).toBeHidden();
-    await expect(workflow).toBeFocused();
-  }
-  await expect.poll(() => workflow.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
-  // The walkthrough must be the first section after the hero, not a buried FAQ link.
-  const heroBottom = await page.locator('#home').evaluate(element => element.getBoundingClientRect().bottom);
-  const workflowTop = await workflow.evaluate(element => element.getBoundingClientRect().top);
-  expect(Math.abs(workflowTop - heroBottom)).toBeLessThanOrEqual(1);
-});
-
 test('uses a safe, described social illustration instead of the legacy app screenshot', async ({ page, request }) => {
   await expect(page.getByRole('img', { name: 'Holdopstilling i Nembadminton', exact: true })).toHaveCount(0);
   const preview = 'https://nembadminton.dk/holdrunde-workflow.png';

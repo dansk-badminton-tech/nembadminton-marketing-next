@@ -62,8 +62,8 @@ PLAYWRIGHT_PORT=4323 npm run test:e2e
 
 The shared homepage setup blocks third-party requests across the browser context,
 including analytics and new-tab requests. App navigation is
-verified using locally fulfilled destinations; tests do not contact the live app,
-create accounts, or submit the contact form. Failure traces are in `test-results/`.
+verified using locally fulfilled destinations; tests do not contact the live app
+or create accounts. Failure traces are in `test-results/`.
 
 Pull requests run `homepage-checks` without production secrets or deployment.
 Pushes to `main` must pass those same checks before the tested `dist/` artifact
@@ -78,7 +78,13 @@ before uploading files or switching the production symlink.
 Automated checks do not establish product-claim accuracy or certify accessibility.
 Before shipping, review the page at both sizes, tab through the header and menu,
 check focus visibility, open/close the mobile menu with Enter/Space and Escape,
-and follow section links to check destination focus and fixed-header clearance.
+and follow section links to check destination focus and that each heading is visible.
+
+## Shared look
+
+Colours, type, buttons, outlines, corners and frames for app screens live in
+`src/styles/global.css`, with a list at the top of the file. Each section is one
+component in `src/components/`, and `src/pages/index.astro` only lists them.
 
 ## 👀 Want to learn more?
 

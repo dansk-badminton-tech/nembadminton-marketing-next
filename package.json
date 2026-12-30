@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "design": "astro dev --port 4415",
+    "share": "node src/prototype/share/render.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

@@ -1,0 +1,25 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><title>PROTOTYPE: share images</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Rubik;color:#000;background:#999}
+.i{width:1200px;height:630px;background:#2f88ff;position:relative;overflow:hidden;margin-bottom:30px}
+h1{font-weight:700;letter-spacing:-.025em;line-height:1.04}
+.brand{display:flex;align-items:center;gap:18px;font-weight:700;font-size:44px;letter-spacing:-.02em}
+.brand img{width:72px;height:72px;background:#fff;border-radius:50%;padding:10px}
+.card{background:#fff;border:8px solid #000;border-radius:40px}
+.crop{background-image:url(../../../public/prototype/before.png);background-repeat:no-repeat}
+/* pieces of the real app screen, enlarged */
+.name{width:calc(392px*var(--z));height:calc(48px*var(--z));background-size:calc(1536px*var(--z));background-position:calc(-646px*var(--z)) calc(-34px*var(--z))}
+.bubble{width:calc(600px*var(--z));height:calc(103px*var(--z));background-size:calc(1536px*var(--z));background-position:calc(-16px*var(--z)) calc(-7px*var(--z));border-radius:calc(12px*var(--z))}
+#A .brand{position:absolute;left:64px;top:54px}
+#A h1{position:absolute;left:64px;top:178px;font-size:112px;white-space:nowrap}
+#A .big{position:absolute;width:480px;height:480px;right:-190px;top:120px}
+#B{display:grid;place-items:center;align-content:center;gap:34px}
+#B .card{padding:44px 40px;display:grid;gap:34px;justify-items:center}
+#C{padding:50px 60px;display:flex;flex-direction:column;justify-content:space-between}
+#C h1{font-size:80px;white-space:nowrap}
+#C .card{padding:26px 30px;align-self:flex-start}
+</style>
+<div class="i" id="A"><img class="big" src="../../../public/logo.svg"><div class="brand"><img src="../../../public/logo.svg">Nembadminton</div><h1>Find fejl i<br>holdopstillingen,<br>før I spiller</h1></div>
+<div class="i" id="B"><div class="brand"><img src="../../../public/logo.svg">Nembadminton</div><div class="card"><div class="crop name" style="--z:2.5"></div><div class="crop bubble" style="--z:1.63"></div></div></div>
+<div class="i" id="C"><div class="brand"><img src="../../../public/logo.svg">Nembadminton</div><h1>Find fejl i holdopstillingen,<br>før I spiller</h1><div class="card"><div class="crop name" style="--z:2.45"></div></div></div>

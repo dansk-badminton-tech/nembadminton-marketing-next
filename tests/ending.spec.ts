@@ -3,17 +3,9 @@ import { openHomepage } from './helpers/homepage';
 
 test.beforeEach(openHomepage);
 
-test('ending follows the story and FAQ and opens signup in the current tab', async ({ page, context }) => {
+test('ending opens signup in the current tab', async ({ page, context }) => {
   const ending = page.getByRole('region', { name: 'Prøv det til næste holdrunde', exact: true });
   await expect(ending).toBeVisible();
-  const order = (await page.locator('main h2').allTextContents()).map(text => text.trim());
-  const [story, faq] = await Promise.all(['#story', '#faq'].map(async id =>
-    order.indexOf((await page.locator(id).getByRole('heading', { level: 2 }).innerText()).trim())));
-  expect(story).toBeGreaterThan(0);
-  expect(faq).toBeGreaterThan(story);
-  expect(order.indexOf('Prøv det til næste holdrunde')).toBe(order.length - 1);
-  expect(order.length - 1).toBeGreaterThan(faq);
-
   const signup = ending.getByRole('link', { name: 'Opret gratis bruger', exact: true });
   await expect(signup).toHaveAttribute('href', 'https://app.nembadminton.dk/app/sign-up');
   await page.route('https://app.nembadminton.dk/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Local signup stub</title>' }));

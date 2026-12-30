@@ -75,10 +75,20 @@ Before preserving `dist/`, CI checks that its Apache routing config matches
 that hidden config; deployment verifies its checksum again after downloading,
 before uploading files or switching the production symlink.
 
-Automated checks do not establish product-claim accuracy or certify accessibility.
-Before shipping, review the page at both sizes, tab through the header and menu,
-check focus visibility, open/close the mobile menu with Enter/Space and Escape,
-and follow section links to check destination focus and that each heading is visible.
+The tests check the approved text and links, the order of the sections, the
+title, description and sharing image, and that the images really load. They also
+check the recording's button, the club logos' button, the before/after switch
+and the FAQ by keyboard and pointer, and that nothing moves by itself when
+animations are turned off.
+
+Automated checks do not establish product-claim accuracy or certify accessibility,
+and they only run Chromium. Before shipping:
+
+- Look through the whole page at both sizes, with animations on and off.
+- Tab through the page and check that focus is always visible. Open and close the
+  mobile menu with Enter/Space and Escape.
+- Follow the section links and check that each heading is visible.
+- Check on a real iPhone that the recording starts by itself.
 
 ## Shared look
 

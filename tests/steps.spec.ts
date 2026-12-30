@@ -21,7 +21,7 @@ const steps = [
   },
 ];
 
-test('a holdrunde is explained in three ordered steps between the check and the founder story', async ({ page }) => {
+test('a holdrunde is explained in three ordered steps', async ({ page }) => {
   const section = page.getByRole('region', { name: 'Sådan sætter du en holdrunde', exact: true });
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { level: 3 })).toHaveText(steps.map(step => step.heading));
@@ -31,14 +31,6 @@ test('a holdrunde is explained in three ordered steps between the check and the 
     await expect(items.nth(i).getByRole('heading', { name: step.heading, exact: true })).toBeVisible();
     await expect(items.nth(i).getByText(step.text, { exact: true })).toBeVisible();
   }
-
-  const order = (await page.locator('main h2').allTextContents()).map(text => text.trim());
-  const [check, story] = await Promise.all(['#check', '#story'].map(async id =>
-    order.indexOf((await page.locator(id).getByRole('heading', { level: 2 }).innerText()).trim())));
-  const position = order.indexOf('Sådan sætter du en holdrunde');
-  expect(check).toBeGreaterThanOrEqual(0);
-  expect(position).toBeGreaterThan(check);
-  expect(story).toBe(position + 1);
 });
 
 test('each step shows its own still, loaded and large enough to read', async ({ page }) => {

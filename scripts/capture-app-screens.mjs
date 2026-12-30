@@ -54,9 +54,9 @@ const scrollTo = async (page, locator, top) => {
 const still = (page, name, clip) => page.screenshot({ path: `${out}${name}.png`, clip });
 
 /** Films a clip of the page frame by frame, so the result is sharp and its timing does not depend on this machine. */
-async function film(page, name, clip) {
+async function film(page, name, clip, width) {
   const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-',
-    '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}${name}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-vf', `scale=${width}:-2:flags=lanczos`, '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${out}${name}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
   let frames = 0;
   const camera = {
     async shoot() {
@@ -89,15 +89,14 @@ async function film(page, name, clip) {
 }
 
 /** Headless Chrome draws no pointer, drag image or touch, so the film adds them on top of the page. */
-const addPointer = (page) => page.evaluate(() => {
+const addPointer = (page, { hideExplanation }) => page.evaluate((hide) => {
   const style = 'position:fixed;left:0;top:0;pointer-events:none;z-index:99999;';
   document.body.insertAdjacentHTML('beforeend', `
     <div id="film-ghost" style="${style}display:none;padding:2px 8px;border-radius:4px;background:#fff;box-shadow:0 4px 14px #0004;opacity:.92"></div>
     <svg id="film-cursor" style="${style}display:none" width="26" height="26" viewBox="0 0 24 24"><path d="M4 2v17l4.6-4.3 2.9 6.6 2.9-1.3-2.9-6.4H18z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
     <div id="film-touch" style="${style}display:none;width:44px;height:44px;margin:-22px;border-radius:50%;background:#1f2a4455;border:2px solid #fff"></div>
     <style>.film-no-tip .b-tooltip .tooltip-content{display:none!important}</style>`);
-  // The explanation tooltip opens to the left, outside the filmed column.
-  document.body.classList.add('film-no-tip');
+  if (hide) document.body.classList.add('film-no-tip');
   window.film = {
     put(id, x, y, text) {
       const el = document.getElementById(`film-${id}`);
@@ -107,7 +106,7 @@ const addPointer = (page) => page.evaluate(() => {
     },
     hide(id) { document.getElementById(`film-${id}`).style.display = 'none'; },
   };
-});
+}, hideExplanation);
 
 const centre = async (locator) => { const b = await locator.boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 
@@ -125,6 +124,12 @@ async function drag(page, camera, pointer, name, from, to, match) {
     await page.mouse.move(pointer.x, pointer.y);
     await put('cursor', pointer.x, pointer.y);
   });
+  if (camera && name === MISPLACED) {
+    await page.waitForTimeout(400); // the app's explanation fades in
+    await camera.hold(0.9);
+  }
+  // Headless Chrome keeps the explanation open during a drag, where it would follow the scrolling page.
+  if (camera) await page.evaluate(() => document.body.classList.add('film-no-tip'));
   await page.mouse.down();
   // Chrome only starts the drag after a small movement, and looks up the dragged element then: do it before scrolling.
   await page.mouse.move(source.x + 8, source.y, { steps: 4 });
@@ -178,11 +183,20 @@ async function replaceByTouch(page, camera, squad, match, name) {
   await camera.hold(0.35);
 }
 
+/** The player list, sorted by men's singles. It leaves out players who are on a team. */
+async function showMenPlayers(page) {
+  await page.locator('[dusk=ranking-list-MEN_SINGLE]').click();
+  await page.locator('[dusk^=available-player-]', { hasText: 'Rufus Clearby' }).waitFor();
+  await settled(page);
+  await page.evaluate(() => document.activeElement?.blur());
+}
+
 const PANEL = '[dusk=check-panel]';
 const browser = await chromium.launch();
 try {
-  // Desktop: the right-hand column, below the top bar.
-  const desktop = await open(browser, { viewport: { width: 1440, height: 1000 } });
+  // Desktop: the whole window for the recording, the team column for close-ups.
+  const desktop = await open(browser, { viewport: { width: 1440, height: 900 } });
+  const full = { x: 0, y: 0, width: 1440, height: 900 };
   const column = { x: 832, y: 60, width: 600, height: 640 };
   const wide = { x: 640, y: 60, width: 792, height: 640 };
   const pointer = { x: 1300, y: 620 };
@@ -201,24 +215,26 @@ try {
   await still(desktop, 'desktop-1-finding-row', wide);
 
   await desktop.locator('[dusk=check-row-level]').click();
+  await showMenPlayers(desktop);
   await desktop.mouse.move(pointer.x, pointer.y);
-  await scrollTo(desktop, desktop.locator(PANEL), 84);
-  await still(desktop, 'desktop-1-finding', column);
+  await desktop.evaluate(() => window.scrollTo(0, 0));
+  await desktop.waitForTimeout(300);
+  await still(desktop, 'desktop-1-finding', full);
 
-  await addPointer(desktop);
+  await addPointer(desktop, { hideExplanation: false });
   await desktop.evaluate(([x, y]) => window.film.put('cursor', x, y), [pointer.x, pointer.y]);
-  let camera = await film(desktop, 'desktop-recording', column);
+  let camera = await film(desktop, 'desktop-recording', full, 1920);
   await camera.hold(1.8);
   await camera.scroll(0.9, handle(desktop, 1, MISPLACED), 330);
   await drag(desktop, camera, pointer, MISPLACED, 1, 0, '4. HS');
   await drag(desktop, camera, pointer, WEAKER, 0, 1, '1. HS');
   await expectLevel(desktop, 'OK');
-  await camera.scroll(1, desktop.locator(PANEL), 84);
+  await camera.scroll(1, desktop.locator('html'), 0);
   await camera.hold(2.2);
   await camera.stop();
 
   await desktop.evaluate(() => window.film.hide('cursor'));
-  await still(desktop, 'desktop-2-corrected', column);
+  await still(desktop, 'desktop-2-corrected', full);
   await scrollTo(desktop, handle(desktop, 0, MISPLACED), 420);
   await still(desktop, 'desktop-2-corrected-row', column);
 
@@ -242,10 +258,7 @@ try {
     await still(page, `${name}-3-afbud`, clip);
 
     await edit(page, 9);
-    await page.locator('[dusk=ranking-list-MEN_SINGLE]').click();
-    await page.locator('[dusk^=available-player-]', { hasText: MISPLACED }).waitFor();
-    await settled(page);
-    await page.evaluate(() => document.activeElement?.blur());
+    await showMenPlayers(page);
     if (name === 'desktop') {
       await scrollTo(page, page.locator('[dusk=squad-0]'), 40);
       await still(page, 'desktop-4-players', { x: 224, y: 60, width: 1216, height: 800 });
@@ -264,8 +277,9 @@ try {
   await still(phone, 'phone-1-finding-row', screen);
   await scrollTo(phone, phone.locator(PANEL), 84);
 
-  await addPointer(phone);
-  camera = await film(phone, 'phone-recording', screen);
+  // The explanation would be cut off at the edge of a phone.
+  await addPointer(phone, { hideExplanation: true });
+  camera = await film(phone, 'phone-recording', screen, 780);
   await camera.hold(1.8);
   await camera.scroll(0.9, row(phone, 0, '4. HS'), 330);
   await replaceByTouch(phone, camera, 0, '4. HS', MISPLACED);

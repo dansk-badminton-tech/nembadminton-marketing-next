@@ -17,8 +17,8 @@ The capture takes about 40 seconds and overwrites the files here. It stops if th
 
 | File | Shows |
 |---|---|
-| `desktop-recording.mp4`, `phone-recording.mp4` | Niveau finds a misplaced player, two players are swapped, the check passes. 11 s, silent |
-| `*-1-finding.png` | The check panel naming the misplaced player. Also the recording's first frame |
+| `desktop-recording.mp4`, `phone-recording.mp4` | Niveau finds a misplaced player, two players are swapped, the check passes. 11–12 s, silent. Desktop shows the whole app window, with the player list |
+| `*-1-finding.png` | The check panel naming the misplaced player; on desktop the whole app window. Also the recording's first frame |
 | `*-1-finding-row.png` | The misplaced player marked on Hold 2; on desktop with the app's explanation |
 | `*-2-corrected.png`, `*-2-corrected-row.png` | The same places after the swap |
 | `*-3-afbud.png` | A player on a team, marked "Afbud" |
@@ -28,4 +28,4 @@ The capture takes about 40 seconds and overwrites the files here. It stops if th
 
 ## What is added to the recordings
 
-Everything on screen is the running app, except the pointer, the dragged name and the touch mark: headless Chrome does not draw those. Waiting for the server is cut, and the explanation that opens when the pointer is over a marked player is hidden, because it would be cut off at the edge.
+Everything on screen is the running app, except the pointer, the dragged name and the touch mark: headless Chrome does not draw those. Waiting for the server is cut, and the explanation on a marked player is hidden while dragging on desktop and throughout on the phone.

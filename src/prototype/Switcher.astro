@@ -1,9 +1,9 @@
 ---
 // PROTOTYPE. Not part of the design being judged. Dev only.
-const { variants, current, quoteOn } = Astro.props;
+const { param, hash = '', variants, current, quoteOn } = Astro.props;
 const keys = Object.keys(variants);
 const i = keys.indexOf(current);
-const url = (v: string, q = quoteOn) => `?variant=${v}${q ? '' : '&quote=0'}`;
+const url = (v: string, q = quoteOn) => `?${param}=${v}${q ? '' : '&quote=0'}${hash}`;
 const prev = url(keys[(i + keys.length - 1) % keys.length]);
 const next = url(keys[(i + 1) % keys.length]);
 ---
@@ -23,7 +23,7 @@ const next = url(keys[(i + 1) % keys.length]);
   const p = document.querySelector<HTMLElement>('.proto');
   addEventListener('keydown', (e) => {
     if (!p || (e.target as HTMLElement).closest('input,textarea,[contenteditable]')) return;
-    if (e.key === 'ArrowLeft') location.search = p.dataset.prev!;
-    if (e.key === 'ArrowRight') location.search = p.dataset.next!;
+    if (e.key === 'ArrowLeft') location.href = p.dataset.prev!;
+    if (e.key === 'ArrowRight') location.href = p.dataset.next!;
   });
 </script>

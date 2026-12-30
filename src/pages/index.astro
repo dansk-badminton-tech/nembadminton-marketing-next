@@ -8,8 +8,11 @@ import Switcher from '../prototype/Switcher.astro';
 import { quote as q } from '../prototype/copy';
 export const prerender = false;
 const variants = { A: 'Banen', B: 'Holdkortet', C: 'Logoet' };
-const asked = Astro.url.searchParams.get('variant') ?? 'A';
-const current = asked in variants ? asked : 'A';
+const asked = Astro.url.searchParams.get('variant') ?? 'C'; // C was chosen; ?check= now compares its third section
+const current = asked in variants ? asked : 'C';
+const checks = { 1: 'Skift', 2: 'Tjekket', 3: 'Byttet' };
+const askedCheck = Astro.url.searchParams.get('check') ?? '1';
+const check = askedCheck in checks ? askedCheck : '1';
 const quoteOn = Astro.url.searchParams.get('quote') !== '0';
 const quote = quoteOn ? q : '';
 const fonts = { A: 'Archivo:wdth,wght@75..125,400..800', B: 'Schibsted+Grotesk:wght@400..800', C: 'Rubik:wght@400..800' }[current];
@@ -45,7 +48,9 @@ const fonts = { A: 'Archivo:wdth,wght@75..125,400..800', B: 'Schibsted+Grotesk:w
   <body>
     {current === 'A' && <VariantA quote={quote} />}
     {current === 'B' && <VariantB quote={quote} />}
-    {current === 'C' && <VariantC quote={quote} />}
-    <Switcher variants={variants} current={current} quoteOn={quoteOn} />
+    {current === 'C' && <VariantC quote={quote} check={check} />}
+    {current === 'C'
+      ? <Switcher param="variant=C&check" hash="#check" variants={checks} current={check} quoteOn={quoteOn} />
+      : <Switcher param="variant" variants={variants} current={current} quoteOn={quoteOn} />}
   </body>
 </html>

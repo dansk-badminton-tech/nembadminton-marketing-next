@@ -1,0 +1,107 @@
+---
+// PROTOTYPE. Three versions of "Står alle på det rigtige hold?" inside variant C, via ?check=1|2|3.
+// 1 Skift: one screen, captions switch it. 2 Tjekket: the check panel, Fejl to OK. 3 Byttet: the two players crossing.
+import * as c from './copy';
+const { n } = Astro.props;
+const img = '/prototype/';
+---
+{n === '1' && (
+  <div class="k1" id="check"><section>
+    <div class="txt">
+      <h2>Står alle på det rigtige hold?</h2><p>{c.worry}</p>
+      <div class="tabs">
+        <button type="button" class="bad" aria-pressed="true" data-show="before">{c.before}</button>
+        <button type="button" class="good" aria-pressed="false" data-show="after">{c.after}</button>
+      </div>
+    </div>
+    <div class="screen" aria-live="polite">
+      <div data-state="before"><picture><source media="(max-width:699px)" srcset={img + 'niveau-fejl-m.png'} /><img src={img + 'niveau-fejl.png'} alt="Niveau: Fejl" /></picture><b>Hold 1</b><img src={img + 'storm-hold1.png'} alt="Storm, 2121 point" /><b>Hold 2</b><img src={img + 'villads-hold2.png'} alt="Villads, 2243 point" /></div>
+      <div data-state="after" class="off"><picture><source media="(max-width:699px)" srcset={img + 'niveau-ok-m.png'} /><img src={img + 'niveau-ok.png'} alt="Niveau: OK" /></picture><b>Hold 1</b><img src={img + 'villads-hold1.png'} alt="Villads, 2243 point" /><b>Hold 2</b><img src={img + 'storm-hold2.png'} alt="Storm, 2121 point" /></div>
+    </div>
+    <p class="cat">{c.category}</p>
+    <p class="note"><b>{c.limitHead}</b>{' ' + c.limit + ' '}<a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p>
+  </section></div>
+)}
+{n === '2' && (
+  <div class="k2" id="check"><section>
+    <h2>Står alle på det rigtige hold?</h2><p class="lead">{c.worry}</p>
+    <div class="pair">
+      {[['bad', 'fejl', c.before], ['good', 'ok', c.after]].map(([cls, f, cap]) => (
+        <figure class={cls}><figcaption>{cap}</figcaption>
+          <picture><source media="(max-width:699px)" srcset={`${img}panel-${f}-m.png`} /><img src={`${img}panel-${f}.png`} alt={cap} /></picture></figure>
+      ))}
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" /><path d="M13 24h22M26 15l9 9-9 9" /></svg>
+    </div>
+    <div class="foot"><p>{c.category}</p><p><b>{c.limitHead}</b>{' ' + c.limit + ' '}<a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p></div>
+  </section></div>
+)}
+{n === '3' && (
+  <div class="k3" id="check"><section>
+    <h2>Står alle på det rigtige hold?</h2><p class="lead">{c.worry}</p>
+    <div class="cross">
+      <div class="side"><b>Hold 1</b><i><img src={img + 'storm-hold1.png'} alt="Storm, 2121 point" /></i><b>Hold 2</b><i class="hit"><img src={img + 'villads-hold2.png'} alt="Villads, 2243 point" /></i></div>
+      <svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="M10 52C100 52 100 156 182 156" /><path class="i" d="M10 52C100 52 100 156 182 156" /><path class="o" d="M10 156C100 156 100 52 182 52" /><path class="i v" d="M10 156C100 156 100 52 182 52" /></svg>
+      <div class="side"><b>Hold 1</b><i><img src={img + 'villads-hold1.png'} alt="Villads, 2243 point" /></i><b>Hold 2</b><i><img src={img + 'storm-hold2.png'} alt="Storm, 2121 point" /></i></div>
+      <p class="l">{c.before}</p><p class="r">{c.after}</p>
+    </div>
+    <p class="cat">{c.category}</p>
+    <p class="note"><b>{c.limitHead}</b>{' ' + c.limit + ' '}<a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p>
+  </section></div>
+)}
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.k1 [data-show]');
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.k1 [data-state]').forEach((s) => s.classList.toggle('off', s.dataset.state !== b.dataset.show));
+  }));
+</script>
+<style is:global>
+  .c{--red:#ff6685;--ok:#48c78e}
+  .c .lead{text-wrap:pretty}
+  .c .note{border:var(--s);border-radius:22px;padding:22px 28px;background:#fff}
+  /* 1 */
+  .k1{background:var(--p)}
+  .k1 section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 56px;align-items:center}
+  .k1 .txt>p{margin:18px 0 26px;font-size:18px}
+  .k1 .tabs{display:grid;gap:12px}
+  .k1 .tabs button{text-align:left;border:var(--s);border-radius:20px;background:#fff;padding:16px 20px;font-weight:500;line-height:1.4}
+  .k1 .tabs button:hover{background:#eef5ff}
+  .k1 .tabs .bad[aria-pressed=true]{background:var(--red)}.k1 .tabs .good[aria-pressed=true]{background:var(--ok)}
+  .k1 .screen{border:var(--s);border-radius:26px;background:#fff;overflow:hidden;display:grid}
+  .k1 .screen>div{grid-area:1/1;display:flex;flex-direction:column}.k1 .screen .off{visibility:hidden}
+  .k1 .screen{padding:12px 10px 0}.k1 .screen img{width:100%}.k1 .screen b{padding:24px 20px 10px;font-size:20px}.k1 .screen img:last-child{margin-bottom:20px}
+  .k1 .screen b:first-of-type{margin-top:auto}
+  .k1 .cat{font-size:18px}
+  /* 2 */
+  .k2 section{text-align:center}
+  .k2 .pair{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:44px 0 28px;text-align:left}
+  .k2 figure{border:var(--s);border-radius:26px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .k2 figcaption{padding:22px 50px 22px 24px;font-weight:600;font-size:20px;line-height:1.35;border-bottom:var(--s);min-height:132px;display:flex;align-items:center}
+  .k2 .good figcaption{padding:22px 24px 22px 50px}
+  .k2 .bad figcaption{background:var(--red)}.k2 .good figcaption{background:var(--ok)}
+  .k2 picture img{width:100%}
+  .k2 svg{position:absolute;width:84px;left:calc(50% - 42px);top:24px}
+  .k2 circle{fill:var(--b)}.k2 circle,.k2 path{stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.k2 path{fill:none}
+  .k2 .foot{display:grid;grid-template-columns:1fr 2fr;text-align:left;border:var(--s);border-radius:26px;background:var(--p);overflow:hidden}
+  .k2 .foot p{padding:24px 26px}.k2 .foot p+p{background:#fff;border-left:var(--s)}
+  /* 3 */
+  .k3{background:var(--b)}
+  .k3 section{text-align:center}
+  .k3 .cross{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,2fr) minmax(0,5fr);margin:44px 0 40px;text-align:left}
+  .k3 .side{display:grid;grid-template-rows:34px auto 34px auto;row-gap:8px}
+  .k3 .side b{font-size:20px;align-self:end}
+  .k3 .side i{display:block;border:var(--s);border-radius:22px;background:#fff;overflow:hidden}
+  .k3 .side img{width:100%;aspect-ratio:640/100;object-fit:cover;object-position:0 50%}
+  .k3 svg{width:100%;height:100%;min-height:0}
+  .k3 path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.k3 .o{stroke:#000;stroke-width:18}.k3 .i{stroke:#fff;stroke-width:10}.k3 .v{stroke:var(--red)}
+  .k3 .cross p{margin-top:16px;font-weight:600;font-size:19px;line-height:1.4}.k3 .l{grid-column:1}.k3 .r{grid-column:3}
+  .k3 .note{max-width:800px;margin:24px auto 0;text-align:left}.k3 .cat{font-size:18px}
+  @media(max-width:899px){
+    .k1 section{grid-template-columns:minmax(0,1fr);gap:22px}.k1 .screen b{padding:16px 14px 6px;font-size:17px}
+    .k2 .pair{grid-template-columns:minmax(0,1fr);gap:52px}.k2 figcaption,.k2 .good figcaption{min-height:0;padding:18px 20px;font-size:18px}
+    .k2 .pair svg{display:none}.k2 .good{position:relative}.k2 .foot{grid-template-columns:minmax(0,1fr)}.k2 .foot p+p{border-left:0;border-top:var(--s)}
+    .k3 .cross{grid-template-columns:minmax(0,1fr)}
+    .k3 .l{grid-row:2}.k3 svg{grid-row:3;height:120px;width:170px;margin:12px auto 0}.k3 .r{grid-column:1}
+  }
+  @media(max-width:699px){.k1 .screen>div>img{aspect-ratio:640/100;object-fit:cover;object-position:0 50%}}
+</style>

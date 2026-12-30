@@ -4,7 +4,8 @@ import * as c from './copy';
 import Nav from './Nav.astro';
 import Recording from './Recording.astro';
 import Shot from './Shot.astro';
-const { quote } = Astro.props;
+import CheckC from './CheckC.astro';
+const { quote, check } = Astro.props;
 ---
 <div class="c" id="top">
   <div class="blue first">
@@ -19,19 +20,13 @@ const { quote } = Astro.props;
 
   <section class="usage">
     <h2>{c.usage}</h2><p>{c.usageDate}</p>
-    <ul>{c.logos.map((l) => <li class={l.id}><img src={l.src} alt={l.id} /></li>)}</ul>
+    <div class="roll">
+      <div class="track">{[false, true].map((copy) => <ul aria-hidden={copy ? 'true' : undefined}>{c.logos.map((l) => <li class={l.id}><img src={l.src} alt={copy ? '' : l.id} /></li>)}</ul>)}</div>
+    </div>
+    <button type="button" class="stop">Pause</button>
   </section>
 
-  <section class="check" id="check">
-    <h2>Står alle på det rigtige hold?</h2><p class="lead">{c.worry}</p>
-    <div class="swap">
-      <figure><div class="card"><Shot name="before" alt={c.before} /></div><figcaption>{c.before}</figcaption></figure>
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" /><path d="M17 33V14M11 20l6-6 6 6M31 15v19M25 28l6 6 6-6" /></svg>
-      <figure class="r"><div class="card"><Shot name="after" alt={c.after} /></div><figcaption>{c.after}</figcaption></figure>
-    </div>
-    <p class="lead">{c.category}</p>
-    <p class="limit"><b>{c.limitHead}</b> {c.limit} <a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p>
-  </section>
+  <CheckC n={check} />
 
   <section class="steps">
     <h2>Sådan sætter du en holdrunde</h2>
@@ -56,6 +51,13 @@ const { quote } = Astro.props;
   </div>
 </div>
 
+<script>
+  const stop = document.querySelector<HTMLButtonElement>('.c .stop');
+  stop?.addEventListener('click', () => {
+    const paused = document.querySelector('.c .roll')!.classList.toggle('paused');
+    stop.textContent = paused ? 'Afspil' : 'Pause';
+  });
+</script>
 <style is:global>
   body{background:#fff;color:#000;font:17px/1.55 Rubik,system-ui,sans-serif}
   .c{--b:#2f88ff;--p:#d8e9ff;--s:4px solid #000;--w:1160px}
@@ -74,16 +76,16 @@ const { quote } = Astro.props;
   .c .rec video{aspect-ratio:2/1;object-position:100% 62%}
   .c .rec figcaption{text-align:left;padding-bottom:28px}
   .c .usage{text-align:center;padding-block:56px}.c .usage h2{font-size:clamp(24px,2.5vw,32px)}.c .usage p{margin:10px 0 28px}
-  .c .usage ul{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
-  .c .usage li{width:92px;height:92px;border:3px solid #000;border-radius:18px;padding:11px;display:grid;place-items:center;overflow:hidden}
-  .c .usage li img{max-height:64px;object-fit:contain}.c .usage .greve{background:#000}
-  .c .check,.c .steps{text-align:center}.c .lead{max-width:62ch;margin:20px auto 0;font-size:19px}
-  .c .swap{margin:48px 0 40px;text-align:left}
-  .c .swap figure{width:76%}.c .swap .r{width:56%;margin-left:auto;margin-top:-34px}
-  .c .swap figcaption{margin:14px 8px 0;font-weight:500;max-width:44ch}
-  .c .swap>svg{float:left;width:112px;margin:26px 0 0 22%}.c .swap circle{fill:var(--b)}
-  .c .swap circle,.c .swap path{stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.c .swap path{fill:none}
-  .c .limit{background:var(--p);border:var(--s);border-radius:22px;padding:24px 30px;margin:36px auto 0;max-width:800px;text-align:left}
+  .c .usage{overflow-x:clip;max-width:none!important;padding-inline:0!important}.c .usage>h2,.c .usage>p{padding-inline:18px}
+  .c .track{display:flex;width:max-content;animation:roll 55s linear infinite}
+  .c .usage ul{display:flex;flex:none;gap:16px;padding-right:16px}
+  .c .roll:hover .track,.c .roll.paused .track{animation-play-state:paused}
+  @keyframes roll{to{transform:translateX(-50%)}}
+  .c .stop{background:none;border:0;padding:10px;margin-top:14px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+  @media(prefers-reduced-motion:reduce){.c .track{animation:none;width:auto}.c .usage ul{flex:1;flex-wrap:wrap;justify-content:center;padding:0 18px}.c .usage ul+ul,.c .stop{display:none}}
+  .c .usage li{flex:none;width:112px;height:112px;border:3px solid #000;border-radius:18px;padding:11px;display:grid;place-items:center;overflow:hidden}
+  .c .usage li img{max-height:82px;object-fit:contain}.c .usage .greve{background:#000}
+  .c .steps{text-align:center}.c .lead{max-width:62ch;margin:20px auto 0;font-size:19px}
   .c .steps{max-width:none;background:var(--p)}.c .steps>*{max-width:1124px;margin-inline:auto}
   .c .steps li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:56px;align-items:center;text-align:left;margin-top:56px}
   .c .steps li:nth-child(2){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.c .steps li:nth-child(2) .card{order:-1}
@@ -101,8 +103,7 @@ const { quote } = Astro.props;
   .c .big{position:absolute;right:max(-40px,calc(50vw - 640px));top:36px;width:560px;height:560px}
   @media(max-width:899px){
     .c section{padding-block:56px}.c .hero{padding-top:8px}.c .hero>p{font-size:16px;margin:12px auto 16px}.c .cta{gap:8px;margin-bottom:18px}.c .cta .btn{padding:9px 18px}
-    .c .swap figure,.c .swap .r{width:100%;margin:0}.c .swap>svg{float:none;display:block;width:76px;margin:14px auto}
-    .c .usage li{width:72px;height:72px;padding:8px}.c .usage li img{max-height:50px}
+    .c .usage li{width:86px;height:86px;padding:9px}.c .usage li img{max-height:62px}
     .c .steps li,.c .steps li:nth-child(2){grid-template-columns:minmax(0,1fr);gap:20px}.c .steps li:nth-child(2) .card{order:0}
     .c .shared .card{width:290px;height:500px}
     .c .end section{padding-top:290px}.c .big{width:300px;height:300px;top:16px;right:-10px}

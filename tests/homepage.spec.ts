@@ -17,7 +17,7 @@ test('mobile menu supports pointer, keyboard, Escape and focus restoration', asy
   expect(controlledId).toBeTruthy();
   await expect(menu).toHaveAttribute('id', controlledId!);
   await page.keyboard.press('Tab');
-  await expect(menu.getByRole('link', { name: 'Hjem', exact: true })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Sådan virker det', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(toggle).toBeFocused();
@@ -45,14 +45,13 @@ test('Danish search and sharing previews describe the same concrete purpose', as
   }
 });
 
-test('explains setting club teams with help checking rules', async ({ page }) => {
+test('first view names the worry and says it is free and made for DH-turneringen', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sæt klubbens hold med hjælp til regeltjek');
-  const main = page.locator('#home');
-  await expect(main.getByText(/Brug ranglistedata fra badmintonplayer.dk/)).toBeVisible();
-  await expect(main.getByText(/Få hjælp til at kontrollere opstillingerne, og del dem med spillerne/)).toBeVisible();
-  await expect(main.getByText('Gratis og drevet på frivillig basis.')).toBeVisible();
-  await expect(main.getByRole('link', { name: 'Opret gratis bruger', exact: true })).toBeVisible();
+  const firstView = page.getByRole('region', { name: 'Find fejl i holdopstillingen, før I spiller', exact: true });
+  await expect(firstView.getByRole('heading', { level: 1 })).toHaveText('Find fejl i holdopstillingen, før I spiller');
+  await expect(firstView.getByText('Nembadminton tjekker rækkefølgen på holdet og mellem klubbens hold, mens du sætter dem. Tjekkene er lavet til DH-turneringen, og det er gratis at bruge.', { exact: true })).toBeVisible();
+  await expect(firstView.getByRole('link', { name: 'Opret gratis bruger', exact: true })).toBeInViewport();
+  await expect(firstView.getByRole('link', { name: 'Se, hvordan det virker', exact: true })).toBeInViewport();
 });
 
 test('navigation offers clearly labelled same-tab app access', async ({ page }, testInfo) => {
@@ -89,37 +88,38 @@ test('app actions navigate the current tab without contacting the app', async ({
   }
 });
 
-test('section links work below the fixed header and keep contact and privacy available', async ({ page }, testInfo) => {
+test('menu and first view lead to each section with its heading visible', async ({ page }, testInfo) => {
   const mobile = testInfo.project.name === 'mobile';
   const navigation = page.getByRole('navigation', { name: mobile ? 'Mobilnavigation' : 'Hovednavigation', exact: true });
-  if (mobile) await page.getByRole('button', { name: 'Åbn menu', exact: true }).click();
-  const links = await navigation.locator('a[href^="#"]').evaluateAll(anchors => anchors.map(anchor => ({
-    href: anchor.getAttribute('href')!, name: anchor.textContent!.trim(),
-  })));
-  expect(links.length).toBeGreaterThanOrEqual(5);
-  for (const { href, name } of links) {
-    if (mobile && !(await navigation.isVisible())) {
-      await page.getByRole('button', { name: 'Åbn menu', exact: true }).click();
-    }
+  const menuButton = page.getByRole('button', { name: 'Åbn menu', exact: true });
+  const targets = new Map<string, string>();
+  for (const name of ['Sådan virker det', 'Hvem står bag', 'Spørgsmål']) {
+    // The menu scrolls away with the page, so each visit starts at the top.
+    await page.goto('/');
+    if (mobile) await menuButton.click();
     const link = navigation.getByRole('link', { name, exact: true });
-    if (href === '#faq') await link.press('Enter');
+    const href = (await link.getAttribute('href'))!;
+    targets.set(name, href);
+    if (name === 'Spørgsmål') await link.press('Enter');
     else await link.click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
-    const destination = page.locator(href);
-    await expect(destination).toBeVisible();
+    const section = page.locator(href);
+    await expect(section.getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => section.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(100);
+    await expect(page.getByRole('banner')).not.toBeInViewport();
     if (mobile) {
       await expect(navigation).toBeHidden();
-      await expect(page.getByRole('button', { name: 'Åbn menu', exact: true })).toHaveAttribute('aria-expanded', 'false');
-      await expect(destination).toBeFocused();
-    }
-    // Home begins behind the header by design, with padded hero content.
-    if (href !== '#home') {
-      const headerBottom = await page.getByRole('banner').evaluate(header => header.getBoundingClientRect().bottom);
-      await expect.poll(() => destination.evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(headerBottom);
+      await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+      await expect(section).toBeFocused();
     }
   }
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: /privatliv/i })).toHaveAttribute('href', 'https://app.nembadminton.dk/privatlivspolitik');
-  await expect(page.locator('#contact')).toBeVisible();
+  expect(new Set(targets.values()).size).toBe(3);
+
+  await page.goto('/');
+  const how = page.getByRole('main').getByRole('link', { name: 'Se, hvordan det virker', exact: true });
+  await expect(how).toHaveAttribute('href', targets.get('Sådan virker det')!);
+  await how.click();
+  await expect(page.locator(targets.get('Sådan virker det')!).getByRole('heading', { level: 2 })).toBeInViewport({ ratio: 1 });
 });
 
 test('page fits its viewport and keyboard navigation has visible focus', async ({ page }, testInfo) => {
@@ -151,4 +151,19 @@ test('navigation fits at the desktop breakpoint and on small phones', async ({ p
     const bounds = await login.boundingBox();
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
   }
+});
+
+test('every control shows where the keyboard focus is', async ({ page }) => {
+  const controls = await page.locator('a, button, summary').filter({ visible: true }).count();
+  expect(controls).toBeGreaterThan(0);
+  for (let index = 0; index < controls; index++) {
+    await page.keyboard.press('Tab');
+    const focused = page.locator(':focus');
+    await expect(focused).toHaveCount(1);
+    expect(await focused.evaluate(element => getComputedStyle(element).outlineStyle), await focused.innerText()).not.toBe('none');
+  }
+});
+
+test('page makes no claims the product cannot keep', async ({ page }) => {
+  await expect(page.locator('body')).not.toContainText(/Excel|Microsoft 365|5 minutter|Flere timer|Automatisk backup|Sikre du overholder/i);
 });

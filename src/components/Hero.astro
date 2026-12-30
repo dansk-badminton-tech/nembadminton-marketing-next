@@ -1,10 +1,17 @@
+---
+import Recording from './Recording.astro';
+---
+
 <section id="home" aria-labelledby="home-heading" class="bg-brand">
-  <div class="section pt-2 text-center lg:pt-[22px]">
+  <div class="section pt-2 pb-7 text-center lg:pt-[22px] lg:pb-7">
     <h1 id="home-heading">Find fejl i holdopstillingen, før I spiller</h1>
     <p class="mx-auto mt-3 max-w-[64ch] text-base lg:mt-4 lg:text-[17px]">Nembadminton tjekker rækkefølgen på holdet og mellem klubbens hold, mens du sætter dem. Tjekkene er lavet til DH-turneringen, og det er gratis at bruge.</p>
     <div class="mt-4 flex flex-wrap justify-center gap-2 lg:mt-5 lg:gap-3">
       <a href="https://app.nembadminton.dk/app/sign-up" class="btn">Opret gratis bruger</a>
       <a href="#check" class="btn btn-alt">Se, hvordan det virker</a>
+    </div>
+    <div class="mt-[18px] lg:mt-7">
+      <Recording />
     </div>
   </div>
 </section>

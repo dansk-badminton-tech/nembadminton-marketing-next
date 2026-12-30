@@ -1,0 +1,129 @@
+---
+// PROTOTYPE A, "Banen": the page is a badminton court. Most badminton character.
+import * as c from './copy';
+import Nav from './Nav.astro';
+import Recording from './Recording.astro';
+import Shot from './Shot.astro';
+const { quote } = Astro.props;
+const feathers = [-3, 3, -2, 2, -1, 1, 0];
+---
+<div class="a" id="top">
+  <div class="mat">
+    <Nav />
+    <section class="court hero">
+      <div class="pitch">
+        <h1>Find fejl i holdopstillingen, før I spiller</h1>
+        <p>{c.lead}</p>
+        <div class="cta"><a class="btn" href={c.signup}>Opret gratis bruger</a><a href="#check">Se, hvordan det virker</a></div>
+      </div>
+      <Recording />
+    </section>
+  </div>
+
+  <section class="usage">
+    <div><h2>{c.usage}</h2><p>{c.usageDate}</p></div>
+    <ul>{c.logos.map((l) => <li class={l.id}><img src={l.src} alt={l.id} /></li>)}</ul>
+  </section>
+
+  <section class="mat check" id="check">
+    <div class="intro"><h2>Står alle på det rigtige hold?</h2><p>{c.worry}</p></div>
+    <div class="halves">
+      <figure><Shot name="before" alt={c.before} /><figcaption>{c.before}</figcaption></figure>
+      <figure><Shot name="after" alt={c.after} /><figcaption>{c.after}</figcaption></figure>
+    </div>
+    <div class="under">
+      <p>{c.category}</p>
+      <p><b>{c.limitHead}</b> {c.limit} <a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Sådan sætter du en holdrunde</h2>
+    <ol>{c.steps.map((s, i) => <li><div class="win"><Shot name={s.shot} /></div><h3>{i + 1}. {s.title}</h3><p>{s.text}</p></li>)}</ol>
+  </section>
+
+  <section class="story" id="story">
+    <img src="/prototype/daniel.jpeg" alt="Daniel Fly Nygaard" />
+    <div><h2>Hvem står bag?</h2><p set:html={c.story} /><p>{c.jesper}</p>
+      {quote && <blockquote><p>“{quote}”</p><cite>Bruger af Nembadminton</cite></blockquote>}
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Spørgsmål</h2>
+    <dl>{c.faq.map(([q, a]) => <div><dt>{q}</dt><dd set:html={a} /></div>)}</dl>
+  </section>
+
+  <div class="mat end">
+    <svg class="shuttle" viewBox="-130 -30 260 300" aria-hidden="true">
+      {feathers.map((f) => <g transform={`rotate(${f * 9})`}><path class="f" d="M-5 60C-10 130-22 175-21 215Q0 246 21 215C22 175 10 130 5 60Z" /><path class="r" d="M0 60V222" /></g>)}
+      <path class="t" d="M-34 122Q0 134 34 122M-50 160Q0 178 50 160" />
+      <path class="k" d="M-27 62V22A27 27 0 0 1 27 22V62Q0 74-27 62Z" /><path class="b" d="M-27 50Q0 62 27 50V62Q0 74-27 62Z" />
+    </svg>
+    <section><h2>Prøv det til næste holdrunde</h2><a class="btn" href={c.signup}>Opret gratis bruger</a>
+      <p>Har du et spørgsmål? Skriv til <a href={`mailto:${c.mail}`}>{c.mail}</a>.</p></section>
+    <footer><nav><a href={c.help}>Hjælp</a><a href={c.privacy}>Privatlivspolitik</a><span>© Nembadminton</span></nav></footer>
+  </div>
+</div>
+
+<style is:global>
+  body{background:#fff;color:#0d2419;font:17px/1.55 Archivo,system-ui,sans-serif}
+  .a{--g:#0b6b48;--y:#f3ea3d;--pad:max(4vw,18px)}
+  .a h1,.a h2,.a h3{font-stretch:112%;font-weight:750;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+  .a h1{font-size:clamp(34px,3.3vw,54px)}.a h2{font-size:clamp(30px,3.4vw,50px)}.a h3{font-size:23px}
+  .a .mat{background:var(--g);color:#fff}
+  .a .nav{padding:18px var(--pad)}
+  .a .brand img{background:#fff;border-radius:8px;padding:4px;width:40px;height:40px}
+  .a .btn{display:inline-block;background:var(--y);color:#0d2419;font-weight:700;padding:15px 24px;text-decoration:none;border-radius:4px}
+  .a .btn:hover{background:#fff}.a .nav .btn-s{padding:11px 18px;font-size:15px}
+  .a .hero{position:relative;margin:0 var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:64px;padding:56px 76px;border:3px solid #fff}
+  .a .hero::before{content:"";position:absolute;inset:26px 0;border:solid #fff;border-width:3px 0}
+  .a .hero::after{content:"";position:absolute;inset:0 44px;border:solid #fff;border-width:0 3px;pointer-events:none}
+  .a .hero>*{position:relative;z-index:1}.a .pitch{align-self:center}
+  .a .rec::before{content:"";position:absolute;left:-34px;top:-56px;bottom:-56px;border-left:3px solid #fff}.a .pitch p{margin:22px 0 28px;font-size:18px}
+  .a .cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}.a .cta a:last-child{font-weight:600}
+    .a .hero+*,.a .mat>.court:last-child{margin-bottom:0}
+  .a .mat:first-child{padding-bottom:var(--pad)}
+  .a .usage{padding:56px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:48px;align-items:center}
+  .a .usage h2{font-size:clamp(26px,2.3vw,34px)}.a .usage p{margin-top:12px}
+  .a .usage ul{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:20px 18px}
+  .a .usage li{height:62px;display:grid;place-items:center}.a .usage li img{max-height:62px;object-fit:contain}
+  .a .usage .greve{background:#0d2419;border-radius:4px;padding:4px}
+  .a .check{padding:76px var(--pad)}
+  .a .intro{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:end;margin-bottom:44px}.a .intro p{font-size:19px;max-width:60ch}
+  .a .halves{display:grid;grid-template-columns:minmax(0,1536fr) minmax(0,1112fr);border:3px solid #fff;position:relative}
+  .a .halves figure{padding:36px}.a .halves figure+figure{border-left:3px solid #fff}
+  .a .halves figcaption{margin-top:18px;font-weight:600;font-size:18px;max-width:46ch}
+  .a .under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);border:3px solid #fff;border-top:0}
+  .a .under p{padding:26px 36px}.a .under p+p{background:#fff;color:#0d2419}
+  .a .steps{padding:84px var(--pad)}
+  .a .steps ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--g);margin-top:36px}
+  .a .steps li{padding:26px 26px 32px}.a .steps li+li{border-left:3px solid var(--g)}
+  .a .steps h3{margin:26px 0 10px}
+  .a .win{height:330px;overflow:hidden;background:#e4f0ea;padding:22px 0 0 22px}
+  .a .win img{width:480px;max-width:none}.a .win .shot-players img{width:660px}.a .win .shot-shared img{width:min(300px,88%)}
+  .a .story{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:#e4f0ea}
+  .a .story>img{width:100%;height:100%;object-fit:cover;min-height:480px}
+  .a .story>div{padding:72px var(--pad) 72px 64px;align-self:center;max-width:800px}.a .story div>p{margin-top:20px;font-size:19px}
+  .a blockquote{margin-top:34px;padding-top:26px;border-top:3px solid var(--g)}.a blockquote p{font-size:25px;line-height:1.3;font-weight:650}.a cite{display:block;font-style:normal;margin-top:10px}
+  .a .faq{padding:84px var(--pad)}
+  .a .faq dl{columns:2;column-gap:64px;margin-top:36px}.a .faq dl div{break-inside:avoid;padding-bottom:30px}
+  .a dt{font-weight:750;font-size:20px;margin-bottom:6px}
+  .a .end{position:relative;overflow:hidden;padding:90px var(--pad) 90px}
+  .a .end h2{font-size:clamp(36px,5vw,72px);max-width:11ch;margin-bottom:32px}.a .end section p{margin-top:22px}
+  .a .end footer{margin-top:80px;border-top:3px solid #fff;padding-top:22px;position:relative}
+  .a .shuttle{position:absolute;right:7vw;top:-20px;height:470px;transform:rotate(-142deg)}
+  .a .f{fill:#fff;stroke:#b9cfc4;stroke-width:1.5}.a .r{stroke:#b9cfc4;stroke-width:2}.a .t{fill:none;stroke:var(--g);stroke-width:3}.a .k{fill:#f4e3c1}.a .b{fill:var(--y)}
+  @media(max-width:899px){
+    .a .hero,.a .usage,.a .intro,.a .halves,.a .under,.a .steps ol,.a .story{grid-template-columns:minmax(0,1fr)}
+    .a .hero{padding:20px 16px;gap:36px}.a .hero::before,.a .hero::after{display:none}.a .rec::before{inset:-20px -16px auto;border:0;border-top:3px solid #fff}.a .pitch p{margin:14px 0 18px;font-size:16px}
+    .a .nav{padding:12px var(--pad)}
+    .a .intro{gap:18px}.a .halves figure{padding:18px}.a .halves figure+figure{border-left:0;border-top:3px solid #fff}.a .under p{padding:20px 18px}
+    .a .usage ul{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .a .steps li{padding:18px}.a .steps li+li{border-left:0;border-top:3px solid var(--g)}
+    .a .win{padding:18px 18px 0}.a .win img,.a .win .shot-players img{width:100%}
+    .a .story>div{padding:36px var(--pad) 48px}.a .story>img{min-height:0;aspect-ratio:1}
+    .a .faq dl{columns:1}.a .check,.a .steps,.a .faq{padding-block:56px}
+    .a .end{padding-top:260px}.a .shuttle{height:300px;right:10px;top:-30px}
+  }
+</style>

@@ -1,0 +1,9 @@
+---
+// PROTOTYPE. A real app still; the phone crop is used below 700px where one exists.
+const { name, alt = '' } = Astro.props;
+const phone = name !== 'shared';
+---
+<picture class={`shot shot-${name}`}>
+  {phone && <source media="(max-width:699px)" srcset={`/prototype/${name}-m.png`} />}
+  <img src={`/prototype/${name}.png`} alt={alt} />
+</picture>

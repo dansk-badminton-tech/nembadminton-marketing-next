@@ -1,0 +1,96 @@
+---
+// PROTOTYPE B, "Holdkortet": a ruled team sheet. No badminton pictures; the app's own red mark and green OK are the only colours.
+import * as c from './copy';
+import Nav from './Nav.astro';
+import Recording from './Recording.astro';
+import Shot from './Shot.astro';
+const { quote } = Astro.props;
+---
+<div class="b" id="top">
+  <Nav />
+  <section class="hero">
+    <h1>Find <mark>fejl</mark> i holdopstillingen, før I spiller</h1>
+    <div class="pitch"><p>{c.lead}</p><a class="btn" href={c.signup}>Opret gratis bruger</a><a class="quiet" href="#check">Se, hvordan det virker</a></div>
+    <Recording />
+  </section>
+
+  <section class="row usage">
+    <div><h2>{c.usage}</h2><p>{c.usageDate}</p></div>
+    <ul>{c.logos.map((l) => <li class={l.id}><img src={l.src} alt={l.id} /></li>)}</ul>
+  </section>
+
+  <section class="row check" id="check">
+    <div><h2>Står alle på det rigtige hold?</h2><p>{c.worry}</p></div>
+    <div>
+      <figure><Shot name="before" alt={c.before} /><figcaption>{c.before}</figcaption></figure>
+      <figure class="ok"><Shot name="after" alt={c.after} /><figcaption>{c.after}</figcaption></figure>
+      <p class="cat">{c.category}</p>
+      <p class="limit"><b>{c.limitHead}</b> {c.limit} <a href={c.checksGuide}>Læs, hvad tjekkene dækker</a></p>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Sådan sætter du en holdrunde</h2>
+    <ol>{c.steps.map((s, i) => <li><h3><span>{i + 1}.</span> {s.title}</h3><p>{s.text}</p><div class="win"><Shot name={s.shot} /></div></li>)}</ol>
+  </section>
+
+  <section class="row story" id="story">
+    <div><h2>Hvem står bag?</h2><img src="/prototype/daniel.jpeg" alt="Daniel Fly Nygaard" /></div>
+    <div><p set:html={c.story} /><p>{c.jesper}</p>{quote && <blockquote><p>“{quote}”</p><cite>Bruger af Nembadminton</cite></blockquote>}</div>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Spørgsmål</h2>
+    <dl>{c.faq.map(([q, a]) => <div><dt>{q}</dt><dd set:html={a} /></div>)}</dl>
+  </section>
+
+  <section class="end"><h2>Prøv det til næste holdrunde</h2><div><a class="btn" href={c.signup}>Opret gratis bruger</a><p>Har du et spørgsmål? Skriv til <a href={`mailto:${c.mail}`}>{c.mail}</a>.</p></div></section>
+  <footer><nav><a href={c.help}>Hjælp</a><a href={c.privacy}>Privatlivspolitik</a><span>© Nembadminton</span></nav></footer>
+</div>
+
+<style is:global>
+  body{background:#fff;color:#16181d;font:17px/1.55 'Schibsted Grotesk',system-ui,sans-serif}
+  .b{--l:#16181d;--red:#ff6685;--ok:#48c78e;max-width:1440px;margin:auto;padding:0 max(3.4vw,18px)}
+  .b h1,.b h2,.b h3{font-weight:700;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+  .b h1{font-size:clamp(42px,6.5vw,98px);grid-column:1/-1}
+  .b h2{font-size:clamp(30px,3vw,44px)}.b h3{font-size:clamp(26px,2.2vw,32px)}
+  .b mark{background:var(--red);color:inherit;padding:0 .08em}
+  .b .nav{padding:16px 0;border-bottom:2px solid var(--l)}
+  .b .btn{display:inline-block;background:var(--l);color:#fff;font-weight:600;padding:15px 22px;text-decoration:none}
+  .b .btn:hover{background:var(--ok);color:var(--l)}.b .nav .btn-s{color:#fff;padding:10px 16px;font-size:15px}
+  .b .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:28px 40px;padding:28px 0 56px}
+  .b .pitch{border-top:1px solid #c9ccd3;padding-top:16px}.b .pitch p{margin-bottom:24px}.b .quiet{display:block;margin-top:18px;font-weight:600}
+  .b .rec-frame{border:1px solid #c9ccd3}
+  .b .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:40px;border-top:2px solid var(--l);padding:28px 0 72px}
+  .b .row>div:first-child p{margin-top:18px}
+  .b .usage{padding-bottom:28px}.b .usage h2{font-size:26px;line-height:1.12;letter-spacing:-.02em}
+  .b .usage ul{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:solid #c9ccd3;border-width:1px 0 0 1px;align-self:start}
+  .b .usage li{height:92px;padding:16px;display:grid;place-items:center;border:solid #c9ccd3;border-width:0 1px 1px 0}
+  .b .usage li img{max-height:60px;object-fit:contain}.b .usage .greve{background:var(--l)}
+  .b figure:not(.rec){display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:28px;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid #c9ccd3}
+  .b .check figcaption{border-top:10px solid var(--red);padding-top:12px;font-size:19px;line-height:1.35;font-weight:600}
+  .b .check .ok figcaption{border-color:var(--ok)}
+  .b .check .ok picture{width:72.4%;margin-left:27.6%}
+  .b .cat{max-width:62ch;margin-bottom:24px}.b .limit{font-size:21px;line-height:1.45;max-width:62ch}
+  .b .steps,.b .faq{border-top:2px solid var(--l);padding:28px 0 72px}
+  .b .steps ol{margin-top:36px}
+  .b .steps li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:40px;border-top:1px solid #c9ccd3;padding:22px 0}
+  .b .win{overflow:hidden;max-height:380px;border:1px solid #c9ccd3}.b .win .shot-shared img{width:390px;margin:auto}
+  .b .story img{width:100%;margin-top:22px;filter:grayscale(1)}
+  .b .story>div+div{max-width:760px}.b .story div+div>p{font-size:clamp(19px,1.8vw,25px);line-height:1.42;margin-bottom:20px}
+  .b blockquote{border-top:1px solid #c9ccd3;padding-top:20px;margin-top:32px}.b blockquote p{font-weight:700;font-size:clamp(22px,2.2vw,30px);line-height:1.25}.b cite{display:block;font-style:normal;margin-top:10px}
+  .b .faq dl{margin-top:30px}.b .faq dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:40px;border-top:1px solid #c9ccd3;padding:18px 0}
+  .b dt{font-weight:700;font-size:19px}.b dd{max-width:68ch}
+  .b .end{background:var(--ok);padding:56px 40px;display:grid;grid-template-columns:3fr 2fr;gap:40px;align-items:end}
+  .b .end h2{font-size:clamp(42px,5.6vw,84px)}.b .end p{margin-top:18px}.b .end .btn:hover{background:#fff}
+  .b footer{padding:26px 0 90px}
+  @media(max-width:899px){
+    .b .hero,.b .row,.b .steps li,.b .faq dl div,.b .end,.b figure:not(.rec){grid-template-columns:minmax(0,1fr);gap:18px}
+    .b .hero{padding:20px 0 40px;gap:16px}.b .pitch{border:0;padding:0}.b .pitch p{margin-bottom:16px;font-size:16px}
+    .b .quiet{display:inline-block;margin:14px 0 0}.b .pitch .btn{margin-right:20px}
+    .b .row,.b .steps,.b .faq{padding-bottom:48px}
+    .b .usage ul{grid-template-columns:repeat(4,minmax(0,1fr))}.b .usage li{height:78px;padding:10px}
+    .b .check .ok picture{width:auto;margin:0}.b .faq dl div{gap:6px}
+    .b .end{padding:36px 20px;margin:0 calc(-1*max(3.4vw,18px))}.b .win .shot-shared img{width:100%}
+  }
+</style>

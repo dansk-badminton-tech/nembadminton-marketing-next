@@ -1,0 +1,29 @@
+---
+// PROTOTYPE. Plays once, silently; only the still when animations are turned off.
+import { recCaption } from './copy';
+---
+<figure class="rec">
+  <div class="rec-frame"><video muted playsinline preload="auto" aria-label={recCaption}></video></div>
+  <figcaption><span>{recCaption}</span>
+    <span class="rec-ctl"><button type="button" data-toggle>Pause</button><button type="button" data-replay>Afspil igen</button></span>
+  </figcaption>
+</figure>
+<script>
+  const v = document.querySelector<HTMLVideoElement>('.rec video')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-toggle]')!;
+  const replay = document.querySelector<HTMLButtonElement>('[data-replay]')!;
+  const m = matchMedia('(max-width:699px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const load = () => {
+    const s = m.matches ? '-m' : '';
+    v.poster = `/prototype/poster${s}.png`;
+    v.src = `/prototype/rec${s}.mp4`;
+    if (!still) setTimeout(() => v.play().catch(() => {}), 1200);
+  };
+  const label = () => { toggle.textContent = v.paused ? 'Afspil' : 'Pause'; };
+  for (const e of ['play', 'pause', 'ended', 'loadeddata']) v.addEventListener(e, label);
+  toggle.onclick = () => (v.paused ? v.play() : v.pause());
+  replay.onclick = () => { v.currentTime = 0; v.play(); };
+  m.addEventListener('change', load);
+  load(); label();
+</script>

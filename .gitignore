@@ -24,3 +24,6 @@ pnpm-debug.log*
 .idea/
 playwright-report/
 test-results/
+
+# PROTOTYPE: club logos and the unapproved quote stay on the maintainer's machine
+public/prototype-local/

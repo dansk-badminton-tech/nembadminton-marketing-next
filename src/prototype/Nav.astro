@@ -1,0 +1,28 @@
+---
+// PROTOTYPE. Same menu in every variant; each variant styles it.
+import { signup, login } from './copy';
+const links = [['#check', 'Sådan virker det'], ['#story', 'Hvem står bag'], ['#faq', 'Spørgsmål']];
+---
+<header class="nav">
+  <a class="brand" href="#top"><img src="/logo.svg" alt="" width="34" height="34" /><b>Nembadminton</b></a>
+  <nav class="links" aria-label="Hovednavigation">{links.map(([h, t]) => <a href={h}>{t}</a>)}<a href={login}>Log ind</a></nav>
+  <a class="btn btn-s" href={signup}>Opret gratis bruger</a>
+  <details class="menu"><summary>Menu</summary><div>{links.map(([h, t]) => <a href={h}>{t}</a>)}<a href={login}>Log ind</a><a href={signup}>Opret gratis bruger</a></div></details>
+</header>
+<style is:global>
+  .nav{display:flex;align-items:center;gap:28px}
+  .nav a{text-decoration:none;color:inherit}
+  .brand{display:flex;align-items:center;gap:10px;font-size:19px;margin-right:auto}
+  .links{display:flex;gap:26px;font-size:15px;font-weight:500}
+  .links a:hover{text-decoration:underline;text-underline-offset:5px}
+  .menu{display:none;position:relative}
+  .menu summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:600}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu div{position:absolute;right:0;top:100%;z-index:20;background:#fff;color:#111;border:2px solid #111;padding:8px 18px;width:230px}
+  .menu div a{display:block;padding:11px 0}
+  @media(max-width:899px){.links{display:none}.nav .btn.btn-s{display:none!important}.menu{display:block}}
+</style>
+<script>
+  const d = document.querySelector<HTMLDetailsElement>('.menu')!;
+  d.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
+</script>

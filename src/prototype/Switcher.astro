@@ -1,0 +1,29 @@
+---
+// PROTOTYPE. Not part of the design being judged. Dev only.
+const { variants, current, quoteOn } = Astro.props;
+const keys = Object.keys(variants);
+const i = keys.indexOf(current);
+const url = (v: string, q = quoteOn) => `?variant=${v}${q ? '' : '&quote=0'}`;
+const prev = url(keys[(i + keys.length - 1) % keys.length]);
+const next = url(keys[(i + 1) % keys.length]);
+---
+{import.meta.env.DEV && (
+  <div class="proto" data-prev={prev} data-next={next}>
+    <a href={prev} aria-label="Previous variant">←</a>
+    <span>{current} ({variants[current]})</span>
+    <a href={next} aria-label="Next variant">→</a>
+    <a class="q" href={url(current, !quoteOn)}>Quote {quoteOn ? 'on' : 'off'}</a>
+  </div>
+)}
+<style>
+  .proto{position:fixed;z-index:99;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#111;color:#fff;border:2px solid #fff;border-radius:99px;font:600 14px/1 system-ui;box-shadow:0 6px 24px #0006;white-space:nowrap}
+  .proto a{color:#fff;text-decoration:none;padding:14px 16px}.proto .q{border-left:1px solid #555;font-weight:400}
+</style>
+<script>
+  const p = document.querySelector<HTMLElement>('.proto');
+  addEventListener('keydown', (e) => {
+    if (!p || (e.target as HTMLElement).closest('input,textarea,[contenteditable]')) return;
+    if (e.key === 'ArrowLeft') location.search = p.dataset.prev!;
+    if (e.key === 'ArrowRight') location.search = p.dataset.next!;
+  });
+</script>

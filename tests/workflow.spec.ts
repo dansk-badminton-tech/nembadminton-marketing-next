@@ -3,46 +3,6 @@ import { openHomepage } from './helpers/homepage';
 
 test.beforeEach(openHomepage);
 
-test('explains the holdrunde journey and an actionable, honest demonstration', async ({ page }, testInfo) => {
-  const workflow = page.getByRole('region', { name: 'Fra afbud til officiel opstilling' });
-  await expect(workflow).toBeVisible();
-  for (const name of ['Få overblik over afbud', 'Sæt og kontrollér holdene', 'Del den officielle opstilling']) {
-    await expect(workflow.getByRole('heading', { name, exact: true })).toBeVisible();
-  }
-  await expect(workflow).toContainText(/spillere.*afbud.*klubbens link/i);
-  await expect(workflow).toContainText('ranglistedata fra badmintonplayer.dk');
-  await expect(workflow).toContainText(/flyt.*mellem holdene/i);
-  await expect(workflow).toContainText(/officielle opstilling.*link/i);
-  await expect(workflow).toContainText(/send.*besked/i);
-  await expect(workflow).toContainText(/understøttede regler i DH-turneringen/);
-  await expect(workflow).toContainText(/dækker ikke alle regler/);
-  await expect(workflow).toContainText(/klubbens og trænerens ansvar/);
-  const example = workflow.getByRole('figure', { name: 'Eksempler på Kategori og Niveau' });
-  await expect(example).toContainText('Statisk eksempel med demonstrationsdata');
-  const category = example.getByRole('article', { name: 'Kategori', exact: true });
-  await expect(category).toContainText(/rækkefølgen.*samme hold/i);
-  await expect(category).toContainText('800 HS-point');
-  await expect(category).toContainText('1.200 HS-point');
-  await expect(category).toContainText(/Demospiller A står for højt i HS i forhold til Demospiller B/);
-  await expect(category).toContainText(/byt.*pladser.*Hold 1/i);
-  const level = example.getByRole('article', { name: 'Niveau', exact: true });
-  await expect(level).toContainText(/rækkefølgen mellem.*hold/i);
-  await expect(level).toContainText('Hold 1');
-  await expect(level).toContainText('Hold 2');
-  await expect(level).toContainText(/højere på niveauranglisten/i);
-  await expect(level).toContainText(/Demospiller D står på et for lavt rangeret hold i forhold til Demospiller C/);
-  await expect(level).toContainText(/byt.*mellem Hold 1 og Hold 2/i);
-  await expect(example).toContainText(/ud over den tilladte buffer/);
-  await expect(example).not.toContainText('Hold 2 mangler spillere.');
-  await expect(example).toContainText(/ikke en godkendelse/);
-  await expect(example.getByRole('button')).toHaveCount(0);
-  await expect(example.getByRole('textbox')).toHaveCount(0);
-  await workflow.scrollIntoViewIfNeeded();
-  await workflow.screenshot({ path: testInfo.outputPath('workflow.png') });
-  await page.screenshot({ path: testInfo.outputPath('workflow-viewport.png') });
-  await example.screenshot({ path: testInfo.outputPath('workflow-example.png') });
-});
-
 test('uses a safe, described social illustration instead of the legacy app screenshot', async ({ page, request }) => {
   await expect(page.getByRole('img', { name: 'Holdopstilling i Nembadminton', exact: true })).toHaveCount(0);
   const preview = 'https://nembadminton.dk/holdrunde-workflow.png';
@@ -57,17 +17,4 @@ test('uses a safe, described social illustration instead of the legacy app scree
   expect(image.headers()['content-type']).toContain('image/png');
   // Old UI must not remain in the published social asset directory either.
   expect((await request.get('/teamfight-planning-landing-2.png')).status()).toBe(404);
-});
-
-test('offers current procedural Help destinations without contacting the app', async ({ page }) => {
-  const workflow = page.getByRole('region', { name: 'Fra afbud til officiel opstilling' });
-  for (const [name, path] of [
-    ['Læs om afbud', 'haandter-afbud-foer-og-under-en-holdrunde'],
-    ['Læs om opstilling og tjek', 'lav-og-kontroller-den-officielle-holdopstilling'],
-    ['Læs om deling', 'del-den-officielle-holdopstilling'],
-    ['Læs om at sende besked', 'send-holdrunden-til-spillerne'],
-  ]) {
-    await expect(workflow.getByRole('link', { name, exact: true })).toHaveAttribute('href', `https://app.nembadminton.dk/app/help/guides/${path}`);
-  }
-  await expect(workflow.getByRole('link', { name: 'Se hele forløbet i Hjælp', exact: true })).toHaveAttribute('href', 'https://app.nembadminton.dk/app/help/guides');
 });

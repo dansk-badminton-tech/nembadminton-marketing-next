@@ -12,6 +12,12 @@
  *   .box      white box with the shared outline and corners
  *   .screen   the same, cropped around an app screen or recording
  *   .phone    drawn phone around a phone screen
+ *   .tile     smaller frame with a thinner outline, around a club logo
+ *   .link     underlined link in running text, or a button that looks like one
+ *   .heading-small, .heading-large
+ *             a section heading that is quieter or louder than the others
+ *   wide:     from the width where phone pictures give way to desktop ones
+ *             (see also src/breakpoint.ts)
  *
  * Tailwind utilities on the same element override these classes.
  */
@@ -31,11 +37,14 @@
   /* The app's own colours: only for its "Fejl" and "OK". */
   --color-fejl: #ff6685;
   --color-ok: #48c78e;
+  /* 700px. The same value as in src/breakpoint.ts: change them together. */
+  --breakpoint-wide: 43.75rem;
 }
 
 @layer base {
   html {
-    scroll-padding-top: 1.25rem;
+    /* Room for a heading reached by a link, and for the outline of a focused control. */
+    scroll-padding-block: 1.25rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -94,6 +103,19 @@
     }
   }
 
+  .heading-small {
+    font-size: clamp(24px, 2.5vw, 32px);
+  }
+
+  .heading-large {
+    font-size: clamp(38px, 5.4vw, 76px);
+  }
+
+  .link {
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+
   .btn {
     display: inline-block;
     border: 4px solid #000;
@@ -136,6 +158,12 @@
 
   .screen {
     overflow: hidden;
+  }
+
+  .tile {
+    overflow: hidden;
+    border: 3px solid #000;
+    border-radius: 18px;
   }
 
   .phone {

@@ -1,5 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
+import { narrow } from '../breakpoint';
 // Cropped from the app screens on the assets/app-screens branch.
 import afbudDesktop from '../assets/steps/afbud-desktop.png';
 import afbudPhone from '../assets/steps/afbud-phone.png';
@@ -49,7 +50,7 @@ const steps = [
           </div>
           <div class:list={['lg:col-span-3', i % 2 === 1 && 'lg:order-first']}>
             <picture class:list={['block', frame]}>
-              {phoneStill && <source media="(width < 700px)" srcset={phoneStill.src} width={phoneStill.attributes.width} height={phoneStill.attributes.height} />}
+              {phoneStill && <source media={narrow} srcset={phoneStill.src} width={phoneStill.attributes.width} height={phoneStill.attributes.height} />}
               <img class="w-full" src={still.src} alt={alt} width={still.attributes.width} height={still.attributes.height} loading="lazy" decoding="async" />
             </picture>
           </div>

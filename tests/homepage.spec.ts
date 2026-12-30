@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openHomepage } from './helpers/homepage';
+import { expectVisibleFocus, openHomepage } from './helpers/homepage';
 
 test.beforeEach(openHomepage);
 
@@ -215,10 +215,49 @@ test('every control shows where the keyboard focus is', async ({ page }) => {
   expect(controls).toBeGreaterThan(0);
   for (let index = 0; index < controls; index++) {
     await page.keyboard.press('Tab');
-    const focused = page.locator(':focus');
-    await expect(focused).toHaveCount(1);
-    expect(await focused.evaluate(element => getComputedStyle(element).outlineStyle), await focused.innerText()).not.toBe('none');
+    await expectVisibleFocus(page);
   }
+});
+
+test('the open mobile menu never covers the keyboard focus and closes when focus leaves it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Mobile disclosure only');
+  const toggle = page.getByRole('button', { name: 'Åbn menu', exact: true });
+  const close = page.getByRole('button', { name: 'Luk menu', exact: true });
+  const menu = page.getByRole('navigation', { name: 'Mobilnavigation', exact: true });
+  await toggle.press('Enter');
+  for (const name of ['Sådan virker det', 'Hvem står bag', 'Spørgsmål', 'Log ind', 'Opret gratis bruger']) {
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('link', { name, exact: true })).toBeFocused();
+    await expectVisibleFocus(page);
+  }
+
+  // Forwards, out of the menu's last link.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Opret gratis bruger', exact: true }).first()).toBeFocused();
+  await expectVisibleFocus(page);
+  await expect(menu).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  // Backwards: the button belongs to the menu, the link before it does not.
+  await toggle.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(close).toBeFocused();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expectVisibleFocus(page);
+  await expect(menu).toBeHidden();
+});
+
+test('the mobile menu stays open for clicks inside it and closes for clicks outside it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Mobile disclosure only');
+  const menu = page.getByRole('navigation', { name: 'Mobilnavigation', exact: true });
+  await page.getByRole('button', { name: 'Åbn menu', exact: true }).click();
+  // The space beside the links.
+  await menu.click({ position: { x: 8, y: 60 } });
+  await expect(menu).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 } });
+  await expect(menu).toBeHidden();
 });
 
 test('page makes no claims the product cannot keep', async ({ page }) => {

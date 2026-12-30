@@ -30,7 +30,7 @@ const questions = [
   {questions.map(({ question, answer, link }, index) => (
     <details open={index === 0} class="box mt-3 px-6">
       <summary class="cursor-pointer rounded-lg py-4 text-[19px] font-semibold">{question}</summary>
-      <p class="pb-5">{answer}{link && <Fragment> <a href={link.href} class="underline underline-offset-4">{link.label}</a></Fragment>}</p>
+      <p class="pb-5">{answer}{link && <Fragment> <a href={link.href} class="link">{link.label}</a></Fragment>}</p>
     </details>
   ))}
 </section>

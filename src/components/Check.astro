@@ -1,4 +1,5 @@
 ---
+import { narrow } from '../breakpoint';
 import beforeLevel from '../assets/check/check-before-niveau.png';
 import beforeLevelPhone from '../assets/check/check-before-niveau-phone.png';
 import beforeTeam1 from '../assets/check/check-before-hold-1.png';
@@ -46,7 +47,7 @@ const opensOn = 'before';
       <p class="mt-[18px] mb-[26px] text-lg">Et sent afbud kan flytte spillere på flere hold, og så skal rækkefølgen passe igen. Nembadminton tjekker opstillingen, hver gang du ændrer den, og viser, hvilke spillere du skal se på.</p>
       <div role="group" aria-label="Vis opstillingen før og efter byttet" class="grid gap-3">
         {states.map(({ id, caption, pressedColour }) => (
-          <button type="button" data-show={id} aria-pressed={String(id === opensOn)} class:list={['box cursor-pointer px-5 py-4 text-left leading-[1.4] font-medium hover:not-aria-pressed:bg-[#eef5ff]', pressedColour]}>{caption}</button>
+          <button type="button" data-show={id} aria-pressed={String(id === opensOn)} class:list={['box cursor-pointer px-5 py-4 text-left leading-[1.4] font-medium hover:not-aria-pressed:bg-pale', pressedColour]}>{caption}</button>
         ))}
       </div>
     </div>
@@ -55,19 +56,19 @@ const opensOn = 'before';
       {states.map(({ id, level, teams }) => (
         <div data-state={id} class:list={['col-start-1 row-start-1 flex flex-col', { invisible: id !== opensOn }]}>
           <picture>
-            <source media="(width < 40rem)" srcset={level.phone.src} width={level.phone.width} height={level.phone.height} />
+            <source media={narrow} srcset={level.phone.src} width={level.phone.width} height={level.phone.height} />
             <img src={level.wide.src} width={level.wide.width} height={level.wide.height} alt={level.alt} loading="lazy" class="w-full" />
           </picture>
           {teams.map(({ name, still, alt }) => (
             <p class="px-3.5 pt-4 pb-1.5 text-[17px] font-bold first-of-type:mt-auto lg:px-5 lg:pt-6 lg:pb-2.5 lg:text-xl">{name}</p>
             <!-- A phone shows the place, name and points at a readable size, and leaves out the app's buttons. -->
-            <img src={still.src} width={still.width} height={still.height} alt={alt} loading="lazy" class="w-full max-sm:aspect-[320/51] max-sm:object-cover max-sm:object-left" />
+            <img src={still.src} width={still.width} height={still.height} alt={alt} loading="lazy" class="w-full max-wide:aspect-[320/51] max-wide:object-cover max-wide:object-left" />
           ))}
         </div>
       ))}
     </div>
     <p class="text-lg">Nembadminton tjekker også, om spillerne står i den rigtige rækkefølge i hver kategori på holdet.</p>
-    <p class="box px-6 py-5"><strong>Tjekkene er en hjælp, ikke en garanti.</strong> De dækker ikke alle regler, og ungdomsspilleres placering skal du selv vurdere. Klubben og træneren har altid ansvaret for opstillingen. <a href="https://app.nembadminton.dk/app/help/guides/lav-og-kontroller-den-officielle-holdopstilling" class="underline underline-offset-4">Læs, hvad tjekkene dækker</a></p>
+    <p class="box px-6 py-5"><strong>Tjekkene er en hjælp, ikke en garanti.</strong> De dækker ikke alle regler, og ungdomsspilleres placering skal du selv vurdere. Klubben og træneren har altid ansvaret for opstillingen. <a href="https://app.nembadminton.dk/app/help/guides/lav-og-kontroller-den-officielle-holdopstilling" class="link">Læs, hvad tjekkene dækker</a></p>
   </div>
 </section>
 

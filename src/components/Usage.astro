@@ -59,7 +59,7 @@ const clubs = [
 
 <section aria-labelledby="usage-heading" class="py-14 text-center">
   <div class="px-[18px]">
-    <h2 id="usage-heading" class="text-[clamp(24px,2.5vw,32px)]">Over 40 klubber har oprettet mindst 3 holdrunder i denne sæson</h2>
+    <h2 id="usage-heading" class="heading-small">Over 40 klubber har oprettet mindst 3 holdrunder i denne sæson</h2>
     <p class="mt-2.5">Opgjort 30. december 2026. Her er nogle af dem:</p>
   </div>
   <div class="roll mt-7 overflow-hidden">
@@ -68,7 +68,7 @@ const clubs = [
       {[false, true].map((repeat) => (
         <ul class:list={['flex min-w-screen flex-none justify-around gap-4 pr-4 motion-reduce:min-w-0 motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-[18px]', repeat && 'motion-reduce:hidden']} aria-hidden={repeat ? 'true' : undefined}>
           {clubs.map(({ name, logo, dark }) => (
-            <li class:list={['grid size-[86px] flex-none place-items-center overflow-hidden rounded-[18px] border-3 border-black p-[9px] lg:size-28 lg:p-[11px]', dark && 'bg-black']}>
+            <li class:list={['tile grid size-[86px] flex-none place-items-center p-[9px] lg:size-28 lg:p-[11px]', dark && 'bg-black']}>
               <Image src={logo} alt={repeat ? '' : name} loading="eager" fetchpriority="low" class="max-h-[62px] object-contain lg:max-h-[82px]" />
             </li>
           ))}
@@ -76,7 +76,7 @@ const clubs = [
       ))}
     </div>
   </div>
-  <button type="button" id="logos-toggle" aria-label="Pause, klublogoer" class="mt-3.5 cursor-pointer p-2.5 text-sm underline underline-offset-4 motion-reduce:hidden">Pause</button>
+  <button type="button" id="logos-toggle" aria-label="Pause, klublogoer" class="mt-3.5 cursor-pointer p-2.5 text-sm link motion-reduce:hidden">Pause</button>
 </section>
 
 <style>

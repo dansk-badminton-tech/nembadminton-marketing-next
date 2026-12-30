@@ -1,0 +1,84 @@
+---
+import { getImage } from 'astro:assets';
+import desktopRecording from '../assets/recording/desktop.mp4';
+import desktopFrame from '../assets/recording/desktop-first-frame.png';
+import phoneRecording from '../assets/recording/phone.mp4';
+import phoneFrame from '../assets/recording/phone-first-frame.png';
+
+/*
+ * Both recordings, their first frames and the crop switch at the same width.
+ * The first frame lies behind the video, so it shows until the video has a
+ * picture of its own, and stays when nothing plays.
+ *
+ * The files come from the assets/app-screens branch. Its recordings use
+ * full-range colour, which Chromium shows washed out, so they are converted:
+ * ffmpeg -i in.mp4 -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" \
+ *   -c:v libx264 -preset slow -crf 20 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+ *   -movflags +faststart -an out.mp4
+ */
+const wide = '(width >= 700px)';
+const desktopStill = await getImage({ src: desktopFrame, widths: [1160, 2320], format: 'webp' });
+const phoneStill = await getImage({ src: phoneFrame, format: 'webp' });
+---
+
+<figure>
+  <div class="screen relative mx-auto aspect-[780/1000] max-w-[330px] min-[700px]:aspect-[2/1] min-[700px]:max-w-none">
+    <picture>
+      <source media={wide} srcset={desktopStill.srcSet.attribute} sizes="min(100vw, 1124px)" />
+      <img src={phoneStill.src} alt="" class="recording-layer" fetchpriority="high" />
+    </picture>
+    <video muted playsinline preload="metadata" aria-label="Optagelse fra Nembadminton uden lyd" class="recording-layer">
+      <source media={wide} src={desktopRecording} type="video/mp4" />
+      <source src={phoneRecording} type="video/mp4" />
+    </video>
+  </div>
+  <figcaption class="mt-3 flex flex-col items-start gap-x-6 text-left text-sm leading-[1.45] min-[700px]:flex-row min-[700px]:justify-between">
+    <span>Villads står på et for lavt hold. Træneren bytter to spillere, og tjekket er OK. Klub og spillere er opdigtede.</span>
+    <button id="recording-button" type="button" aria-label="Afspil, optagelse" class="cursor-pointer py-1.5 whitespace-nowrap underline underline-offset-4 min-[700px]:-mt-1.5">Afspil</button>
+  </figcaption>
+</figure>
+
+<style>
+  .recording-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The crop keeps the panel with the finding in view. */
+    object-position: 50% 0;
+
+    @media (width >= 700px) {
+      object-position: 100% 62%;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#recording-button')!;
+  const video = button.closest('figure')!.querySelector('video')!;
+
+  function updateButton() {
+    const text = !video.paused ? 'Pause' : video.ended ? 'Afspil igen' : 'Afspil';
+    button.textContent = text;
+    button.setAttribute('aria-label', `${text}, optagelse`);
+  }
+
+  function play() {
+    // A browser that blocks autoplay rejects this; the button then still says "Afspil".
+    video.play().catch(() => {});
+  }
+
+  for (const event of ['play', 'pause', 'ended', 'emptied']) video.addEventListener(event, updateButton);
+  // Playing after the end starts from the beginning.
+  button.addEventListener('click', () => (video.paused ? play() : video.pause()));
+
+  // Only loading again makes the browser choose the recording for the new width.
+  matchMedia('(width >= 700px)').addEventListener('change', () => {
+    const wasPlaying = !video.paused;
+    video.load();
+    if (wasPlaying) play();
+  });
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+</script>

@@ -32,17 +32,39 @@ test('mobile menu supports pointer, keyboard, Escape and focus restoration', asy
   await expect(toggle).toBeFocused();
 });
 
-test('Danish search and sharing previews describe the same concrete purpose', async ({ page }) => {
+test('search results and shared links show the approved title and description', async ({ page }) => {
+  const title = 'Nembadminton | Find fejl i holdopstillingen, før I spiller';
+  const description = 'Sæt klubbens hold, og få hjælp til at finde fejl i rækkefølgen før kampen. Lavet til klubber i DH-turneringen. Gratis at bruge.';
   await expect(page.locator('html')).toHaveAttribute('lang', 'da');
-  await expect(page).toHaveTitle(/Nembadminton.*Sæt klubbens hold med hjælp til regeltjek/);
+  await expect(page).toHaveTitle(title);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nembadminton.dk');
+  for (const selector of ['meta[name="title"]', 'meta[property="og:title"]', 'meta[property="twitter:title"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', title);
+  }
   for (const selector of ['meta[name="description"]', 'meta[property="og:description"]', 'meta[property="twitter:description"]']) {
-    await expect(page.locator(selector)).toHaveAttribute('content', /ranglistedata fra badmintonplayer.dk/);
-    await expect(page.locator(selector)).toHaveAttribute('content', /hjælp.*kontrollere.*del/);
+    await expect(page.locator(selector)).toHaveAttribute('content', description);
   }
-  for (const property of ['og:title', 'twitter:title']) {
-    await expect(page.locator(`meta[property="${property}"]`)).toHaveAttribute('content', /Sæt klubbens hold med hjælp til regeltjek/);
+});
+
+test('shared links show the sharing image with its description', async ({ page, baseURL }) => {
+  const locations = [];
+  for (const site of ['og', 'twitter']) {
+    await expect(page.locator(`meta[property="${site}:image:alt"]`)).toHaveAttribute('content', 'Nembadminton: Find fejl i holdopstillingen, før I spiller');
+    locations.push(await page.locator(`meta[property="${site}:image"]`).getAttribute('content'));
   }
+  expect(locations[1]).toBe(locations[0]);
+  const image = new URL(locations[0]!);
+  expect(image.origin).toBe('https://nembadminton.dk');
+  // The live server answers missing files with the homepage, so decode the picture from this build.
+  const size = await page.evaluate(async src => {
+    const picture = new Image();
+    picture.src = src;
+    await picture.decode();
+    return [picture.naturalWidth, picture.naturalHeight];
+  }, new URL(image.pathname, baseURL).href);
+  expect(size).toEqual([1200, 630]);
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '1200');
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '630');
 });
 
 test('first view names the worry and says it is free and made for DH-turneringen', async ({ page }) => {
@@ -52,6 +74,41 @@ test('first view names the worry and says it is free and made for DH-turneringen
   await expect(firstView.getByText('Nembadminton tjekker rækkefølgen på holdet og mellem klubbens hold, mens du sætter dem. Tjekkene er lavet til DH-turneringen, og det er gratis at bruge.', { exact: true })).toBeVisible();
   await expect(firstView.getByRole('link', { name: 'Opret gratis bruger', exact: true })).toBeInViewport();
   await expect(firstView.getByRole('link', { name: 'Se, hvordan det virker', exact: true })).toBeInViewport();
+});
+
+test('menu, sections and footer come in the approved order', async ({ page }) => {
+  const parts = [
+    page.getByRole('banner'),
+    ...[
+      'Find fejl i holdopstillingen, før I spiller',
+      'Over 40 klubber har oprettet mindst 3 holdrunder i denne sæson',
+      'Står alle på det rigtige hold?',
+      'Sådan sætter du en holdrunde',
+      'Hvem står bag?',
+      'Spørgsmål',
+      'Prøv det til næste holdrunde',
+    ].map(name => page.getByRole('region', { name, exact: true })),
+    page.getByRole('contentinfo'),
+  ];
+  // Nothing else is on the page, and each part starts where the one above it ends.
+  await expect(page.getByRole('region')).toHaveCount(7);
+  let end = 0;
+  for (const part of parts) {
+    const bounds = (await part.boundingBox())!;
+    expect(Math.abs(bounds.y - end), await part.innerText()).toBeLessThanOrEqual(1);
+    end = bounds.y + bounds.height;
+  }
+  expect(Math.abs(await page.evaluate(() => document.documentElement.scrollHeight) - end)).toBeLessThanOrEqual(1);
+});
+
+test('page links to the approved Help pages only', async ({ page }) => {
+  const help = page.locator('a[href*="/help"]');
+  await expect(help).toHaveText(['Læs, hvad tjekkene dækker', 'Se vejledningen', 'Hjælp']);
+  expect(await help.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).href))).toEqual([
+    'https://app.nembadminton.dk/app/help/guides/lav-og-kontroller-den-officielle-holdopstilling',
+    'https://app.nembadminton.dk/app/help/guides/opret-og-klargoer-en-holdrunde',
+    'https://app.nembadminton.dk/app/help',
+  ]);
 });
 
 test('navigation offers clearly labelled same-tab app access', async ({ page }, testInfo) => {

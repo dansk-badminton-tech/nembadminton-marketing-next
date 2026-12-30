@@ -1,0 +1,60 @@
+---
+import { getImage } from 'astro:assets';
+// Cropped from the app screens on the assets/app-screens branch.
+import afbudDesktop from '../assets/steps/afbud-desktop.png';
+import afbudPhone from '../assets/steps/afbud-phone.png';
+import playersDesktop from '../assets/steps/players-desktop.png';
+import playersPhone from '../assets/steps/players-phone.png';
+import shared from '../assets/steps/shared.png';
+
+const webp = (src: ImageMetadata) => getImage({ src, format: 'webp', quality: 90 });
+
+// The alt texts name players and points: check them if a still is retaken or cropped differently.
+const steps = [
+  {
+    title: 'Saml afbud',
+    text: 'Del ét link med spillerne, og brug det hele sæsonen. Står en spiller med afbud allerede på et hold, bliver spilleren markeret, så du kan finde en afløser.',
+    still: await webp(afbudDesktop),
+    phoneStill: await webp(afbudPhone),
+    alt: 'Holdopstilling, hvor Aksel Fjerholm i 1. herresingle er markeret med Afbud.',
+    frame: 'screen',
+  },
+  {
+    title: 'Sæt holdene',
+    text: 'Find spillerne med deres ranglistepoint fra badmintonplayer.dk, og sæt dem på holdene. Er du i tvivl om, hvem der kan spille, kan du lave en Plan B ved siden af.',
+    still: await webp(playersDesktop),
+    phoneStill: await webp(playersPhone),
+    alt: 'Spillerliste for herresingle, sorteret efter ranglistepoint. Øverst står Sylvester Nethøj med 2317 point.',
+    frame: 'screen',
+  },
+  {
+    title: 'Del opstillingen',
+    text: 'Send et link, som alle kan åbne uden at logge ind. Ændrer du den officielle opstilling, viser linket altid den nyeste.',
+    still: await webp(shared),
+    alt: 'Den delte opstilling på en telefon med dato, sted og spillerne på Hold 1.',
+    frame: 'phone mx-auto',
+  },
+];
+---
+
+<section aria-labelledby="steps-heading" class="bg-pale">
+  <div class="section">
+    <h2 id="steps-heading" class="text-center">Sådan sætter du en holdrunde</h2>
+    <ol>
+      {steps.map(({ title, text, still, phoneStill, alt, frame }, i) => (
+        <li class="mt-14 grid grid-cols-1 items-center gap-5 lg:grid-cols-5 lg:gap-14">
+          <div class="lg:col-span-2">
+            <h3 class="mb-3">{i + 1}. {title}</h3>
+            <p class="text-lg">{text}</p>
+          </div>
+          <div class:list={['lg:col-span-3', i % 2 === 1 && 'lg:order-first']}>
+            <picture class:list={['block', frame]}>
+              {phoneStill && <source media="(width < 700px)" srcset={phoneStill.src} width={phoneStill.attributes.width} height={phoneStill.attributes.height} />}
+              <img class="w-full" src={still.src} alt={alt} width={still.attributes.width} height={still.attributes.height} loading="lazy" decoding="async" />
+            </picture>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

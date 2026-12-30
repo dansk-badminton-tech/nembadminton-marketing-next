@@ -3,63 +3,50 @@ import { openHomepage } from './helpers/homepage';
 
 test.beforeEach(openHomepage);
 
-test('Danish FAQ controls expose their answers and toggle by keyboard and pointer', async ({ page }, testInfo) => {
-  const faq = page.locator('#faq');
-  for (const question of await faq.getByRole('button').all()) {
-    const name = (await question.innerText()).trim();
-    const answer = faq.getByRole('region', { name, exact: true, includeHidden: true });
-    await expect(question).toHaveAttribute('aria-expanded', 'false');
-    await expect(answer).toBeHidden();
-    const answerId = await question.getAttribute('aria-controls');
-    expect(answerId).toBeTruthy();
-    await expect(answer).toHaveAttribute('id', answerId!);
-    await question.focus();
-    await expect(question).toBeFocused();
-    expect(await question.evaluate(element => getComputedStyle(element).outlineStyle)).not.toBe('none');
-    await question.press('Enter');
-    await expect(question).toHaveAttribute('aria-expanded', 'true');
-    await expect(answer).toBeVisible();
-    await question.press('Space');
-    await expect(question).toHaveAttribute('aria-expanded', 'false');
-    await expect(answer).toBeHidden();
-    await question.click();
-    await expect(question).toHaveAttribute('aria-expanded', 'true');
-    await expect(answer).toBeVisible();
-  }
-  await faq.scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
-  await faq.screenshot({ path: testInfo.outputPath('faq-expanded.png') });
+const approved = [
+  ['Hvad koster det?', 'Ingenting. Nembadminton bliver drevet af frivillige, og der er ingen kommercielle interesser bag.'],
+  ['Passer det til vores klub?', 'Det passer bedst til klubber med flere hold og mindst ét i DH-turneringen. Spiller I kun i regionale serier, kan I også bruge det, men tjekkene følger DH-reglerne, så I skal selv holde øje med jeres egne. Deler I spillere med en anden klub, kan I tilknytte begge klubber.'],
+  ['Hvordan kommer vi i gang?', 'Opret en bruger, og vælg din klub. Nembadminton henter spillerne fra badmintonplayer.dk, og så kan du oprette din første holdrunde. Se vejledningen'],
+  ['Hvor kommer spillernes data fra?', 'Fra badmintonplayer.dk. Nembadminton har en databehandleraftale med Badminton Danmark, som leverer data, men ikke har godkendt beregningerne.'],
+  ['Skal spillerne have en bruger?', 'Nej. De kan melde afbud og se opstillingen via links uden at logge ind.'],
+];
+
+test('five questions give the approved answers, including that Badminton Danmark has not approved the calculations', async ({ page }) => {
+  const faq = page.getByRole('region', { name: 'Spørgsmål', exact: true });
+  await expect(faq.getByRole('heading', { level: 2 })).toHaveText('Spørgsmål');
+  const questions = faq.locator('summary');
+  await expect(questions).toHaveText(approved.map(([question]) => question));
+  for (const question of (await questions.all()).slice(1)) await question.click();
+  for (const [, answer] of approved) await expect(faq.getByText(answer, { exact: true })).toBeVisible();
+
+  await expect(faq.getByRole('link')).toHaveCount(1);
+  const guide = faq.getByRole('link', { name: 'Se vejledningen', exact: true });
+  await expect(guide).toHaveAttribute('href', 'https://app.nembadminton.dk/app/help/guides/opret-og-klargoer-en-holdrunde');
+  await expect(guide).toHaveCSS('text-decoration-line', 'underline');
 });
 
-test('six adoption answers explain the offer, setup, data and checking responsibility', async ({ page }) => {
+test('questions open and close by keyboard and pointer, with the first one open', async ({ page }) => {
   const faq = page.locator('#faq');
-  await expect(faq.getByRole('heading', { name: 'Ofte stillede spørgsmål' })).toBeVisible();
-  const questions = faq.getByRole('button');
-  await expect(questions).toHaveCount(6);
-  for (const question of await questions.all()) await question.click();
+  await expect(faq.locator('summary')).toHaveCount(5);
+  for (const [index, [name, text]] of approved.entries()) {
+    const question = faq.locator('summary').filter({ hasText: name });
+    const answer = faq.getByText(text, { exact: true });
+    await expect(answer).toBeVisible({ visible: index === 0 });
 
-  await expect(faq.getByText(/gratis at bruge.*frivillig basis/)).toBeVisible();
-  await expect(faq.getByText(/trænere og frivillige/)).toBeVisible();
-  await expect(faq.getByText(/regionale.*egne regler/)).toBeVisible();
-  await expect(faq.getByText(/Opret en bruger.*klubhus.*holdrunde/)).toBeVisible();
-  await expect(faq.getByText(/spillere og ranglistepoint fra badmintonplayer.dk/)).toBeVisible();
-  await expect(faq.getByText(/Badminton Danmark har gjort data.*tilgængelige/)).toBeVisible();
-  await expect(faq.getByText(/Dataadgangen.*ikke.*godkendt.*beregninger/)).toBeVisible();
-  await expect(faq.getByText(/understøttede regler i DH-turneringen/)).toBeVisible();
-  await expect(faq.getByText(/OK.*ikke en garanti.*alle.*regler/)).toBeVisible();
-  await expect(faq.getByText(/klubbens og trænerens ansvar/)).toBeVisible();
-
-  const helpLinks = [
-    ['Kom i gang med en holdrunde', 'guides/opret-og-klargoer-en-holdrunde'],
-    ['Læs om projektet og dataadgangen', 'about'],
-    ['Læs om kontroller og begrænsninger', 'guides/lav-og-kontroller-den-officielle-holdopstilling'],
-    ['Find svar og fejlhjælp', 'faq'],
-    ['se alle vejledninger', 'guides'],
-  ];
-  for (const [name, path] of helpLinks) {
-    const link = faq.getByRole('link', { name, exact: true });
-    await expect(link).toHaveAttribute('href', `https://app.nembadminton.dk/app/help/${path}`);
-    await expect(link).toHaveCSS('text-decoration-line', 'underline');
+    await question.focus();
+    if (index === 0) await question.press('Enter');
+    await expect(answer).toBeHidden();
+    await question.press('Enter');
+    await expect(answer).toBeVisible();
+    await question.press('Space');
+    await expect(answer).toBeHidden();
+    await question.click();
+    await expect(answer).toBeVisible();
+    await question.click();
+    await expect(answer).toBeHidden();
+    await question.click();
   }
-  await expect(faq).not.toContainText(/2024\/2025|vil altid være|alle nødvendige tilladelser|export|buffer 50|buffer 100/i);
+  // Opening one question leaves the others as they were, and the page still fits.
+  for (const [, text] of approved) await expect(faq.getByText(text, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

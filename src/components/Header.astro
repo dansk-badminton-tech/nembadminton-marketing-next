@@ -1,11 +1,12 @@
 ---
+import { signupUrl } from '../links';
+
 const sections = [
   { href: '#check', label: 'Sådan virker det' },
   { href: '#story', label: 'Hvem står bag' },
   { href: '#faq', label: 'Spørgsmål' },
 ];
 const login = 'https://app.nembadminton.dk/app/home-redirect';
-const signup = 'https://app.nembadminton.dk/app/sign-up';
 ---
 
 <header class="bg-brand">
@@ -21,7 +22,7 @@ const signup = 'https://app.nembadminton.dk/app/sign-up';
         ))}
         <a href={login} class="underline-offset-[5px] hover:underline">Log ind</a>
       </div>
-      <a href={signup} class="btn btn-small max-lg:hidden">Opret gratis bruger</a>
+      <a href={signupUrl} class="btn btn-small max-lg:hidden">Opret gratis bruger</a>
       <button id="mobile-menu-toggle" type="button" aria-label="Åbn menu" aria-expanded="false" aria-controls="mobile-menu" class="cursor-pointer py-3 font-semibold lg:hidden">Menu</button>
     </nav>
     <nav id="mobile-menu" aria-label="Mobilnavigation" hidden class="box absolute top-full right-[18px] z-20 w-64 px-[18px] py-2 lg:hidden">
@@ -29,7 +30,7 @@ const signup = 'https://app.nembadminton.dk/app/sign-up';
         <a href={href} class="block py-[11px]">{label}</a>
       ))}
       <a href={login} class="block py-[11px]">Log ind</a>
-      <a href={signup} class="btn my-2">Opret gratis bruger</a>
+      <a href={signupUrl} class="btn my-2">Opret gratis bruger</a>
     </nav>
   </div>
 </header>
@@ -61,11 +62,14 @@ const signup = 'https://app.nembadminton.dk/app/sign-up';
       }
     });
   });
-  document.addEventListener('click', (event) => {
-    if (!menu.hidden && event.target instanceof Node && !menu.contains(event.target) && !toggle.contains(event.target)) {
-      setOpen(false);
-    }
-  });
+  // "focusin": the open menu would cover the next control the keyboard reaches.
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, ({ target }) => {
+      if (!menu.hidden && target instanceof Node && !menu.contains(target) && !toggle.contains(target)) {
+        setOpen(false);
+      }
+    });
+  }
   matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
     if (event.matches) setOpen(false);
   });

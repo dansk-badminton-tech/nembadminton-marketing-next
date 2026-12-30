@@ -79,7 +79,8 @@ The tests check the approved text and links, the order of the sections, the
 title, description and sharing image, and that the images really load. They also
 check the recording's button, the club logos' button, the before/after switch
 and the FAQ by keyboard and pointer, and that nothing moves by itself when
-animations are turned off.
+animations are turned off. They also check that the focused control is never covered,
+and that turning a phone keeps the recording's place.
 
 Automated checks do not establish product-claim accuracy or certify accessibility,
 and they only run Chromium. Before shipping:
@@ -92,8 +93,10 @@ and they only run Chromium. Before shipping:
 
 ## Shared look
 
-Colours, type, buttons, outlines, corners and frames for app screens live in
-`src/styles/global.css`, with a list at the top of the file. Each section is one
+Colours, type, links, buttons, outlines, corners and frames live in
+`src/styles/global.css`, with a list at the top of the file. The width where phone
+pictures and recordings give way to the desktop ones is named there and in
+`src/breakpoint.ts`; change both together. Each section is one
 component in `src/components/`, and `src/pages/index.astro` only lists them.
 
 ## 👀 Want to learn more?

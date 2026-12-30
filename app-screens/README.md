@@ -11,6 +11,8 @@ You need Docker, Yarn, ffmpeg and a checkout of the [app](https://github.com/dan
 2. Here: `npm install`, `npx playwright install chromium`, then `node scripts/capture-app-screens.mjs http://localhost:<port>`.
 3. In the app: `bin/preview down`.
 
+Add `check` after the URL to take only the `check-*.png` close-ups.
+
 The capture takes about 40 seconds and overwrites the files here. It stops if the check does not go from "Fejl" to "OK".
 
 ## Files
@@ -21,6 +23,7 @@ The capture takes about 40 seconds and overwrites the files here. It stops if th
 | `*-1-finding.png` | The check panel naming the misplaced player; on desktop the whole app window. Also the recording's first frame |
 | `*-1-finding-row.png` | The misplaced player marked on Hold 2; on desktop with the app's explanation |
 | `*-2-corrected.png`, `*-2-corrected-row.png` | The same places after the swap |
+| `check-before-*.png`, `check-after-*.png` | Close-ups for the homepage's before/after switch, at three times the app's size: the Niveau check (`niveau`, and `niveau-phone` in the phone layout), Storm's and Villads' rows on Hold 1 and Hold 2 (`hold-1`, `hold-2`, desktop layout). The site has its own copies in `src/assets/check` |
 | `*-3-afbud.png` | A player on a team, marked "Afbud" |
 | `desktop-4-players.png` | The player list with ranking points beside a half-filled team |
 | `phone-4-players.png` | The player list alone; on a phone it sits above the teams, not beside them |

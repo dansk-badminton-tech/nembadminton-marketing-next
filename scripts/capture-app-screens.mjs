@@ -1,5 +1,6 @@
 // Captures the app screens for the homepage from a local preview of the app with an invented club.
-// See app-screens/README.md. Usage: node scripts/capture-app-screens.mjs http://localhost:<port>
+// See app-screens/README.md. Usage: node scripts/capture-app-screens.mjs http://localhost:<port> [check]
+// With "check" it only takes the check-*.png close-ups.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -192,8 +193,62 @@ async function showMenPlayers(page) {
 }
 
 const PANEL = '[dusk=check-panel]';
+
+/**
+ * Close-ups for the homepage's before/after switch: the Niveau check and the two players' rows, before and after the swap.
+ * They are shown larger than in the app, so they are taken at three times its size.
+ */
+async function closeUps(browser) {
+  const options = { deviceScaleFactor: 3 };
+  const page = await open(browser, { ...options, viewport: { width: 1440, height: 900 } });
+  const phone = await open(browser, { ...options, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const pointer = { x: 1300, y: 620 };
+  const swap = async (squadOfMisplaced) => {
+    const other = 1 - squadOfMisplaced;
+    const [there, back] = other === 0 ? ['4. HS', '1. HS'] : ['1. HS', '4. HS'];
+    await drag(page, null, pointer, MISPLACED, squadOfMisplaced, other, there);
+    await drag(page, null, pointer, WEAKER, other, squadOfMisplaced, back);
+  };
+
+  /** One image from the top of the first element to the bottom of the last, without the pointer or its explanations. */
+  const closeUp = async (on, name, first, last = first) => {
+    await on.mouse.move(0, 0);
+    await scrollTo(on, first, 200);
+    await on.waitForTimeout(500);
+    const [a, b] = [await first.boundingBox(), await last.boundingBox()];
+    await still(on, name, { x: a.x, y: a.y, width: a.width, height: b.y + b.height - a.y });
+  };
+  const level = async (on, name, state) => {
+    await expectLevel(on, state);
+    if (!(await on.locator('[dusk=check-details-level]').count())) await on.locator('[dusk=check-row-level]').click();
+    const top = state === 'Fejl' ? '[dusk=check-section-action] tr' : '[dusk=check-row-level]';
+    await closeUp(on, name, on.locator(top).first(), on.locator('[dusk=check-details-level]'));
+  };
+  const state = async (name, text, first, second) => {
+    await edit(phone, 7);
+    await level(page, `check-${name}-niveau`, text);
+    await level(phone, `check-${name}-niveau-phone`, text);
+    for (const [squad, match, player] of [[0, '4. HS', first], [1, '1. HS', second]]) {
+      const place = row(page, squad, match);
+      await place.locator('.handle', { hasText: player }).waitFor(); // the right player on the right team
+      await closeUp(page, `check-${name}-hold-${squad + 1}`, place);
+    }
+  };
+
+  await edit(page, 7);
+  if (await handle(page, 0, MISPLACED).count()) await swap(0); // an earlier run stopped halfway
+  await state('before', 'Fejl', WEAKER, MISPLACED);
+  await swap(1);
+  await state('after', 'OK', MISPLACED, WEAKER);
+  await swap(0);
+  await expectLevel(page, 'Fejl');
+}
+
 const browser = await chromium.launch();
-try {
+capture: try {
+  await closeUps(browser);
+  if (process.argv[3] === 'check') break capture;
+
   // Desktop: the whole window for the recording, the team column for close-ups.
   const desktop = await open(browser, { viewport: { width: 1440, height: 900 } });
   const full = { x: 0, y: 0, width: 1440, height: 900 };

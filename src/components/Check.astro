@@ -1,0 +1,85 @@
+---
+import { narrow } from '../breakpoint';
+import beforeLevel from '../assets/check/check-before-niveau.png';
+import beforeLevelPhone from '../assets/check/check-before-niveau-phone.png';
+import beforeTeam1 from '../assets/check/check-before-hold-1.png';
+import beforeTeam2 from '../assets/check/check-before-hold-2.png';
+import afterLevel from '../assets/check/check-after-niveau.png';
+import afterLevelPhone from '../assets/check/check-after-niveau-phone.png';
+import afterTeam1 from '../assets/check/check-after-hold-1.png';
+import afterTeam2 from '../assets/check/check-after-hold-2.png';
+
+// The captions and alt texts name the players, places and points in the stills: change them together.
+// The stills come from scripts/capture-app-screens.mjs on the branch assets/app-screens.
+const states = [
+  {
+    id: 'before',
+    caption: 'Villads står på Hold 2, men er placeret for højt på ranglisten i forhold til Storm på Hold 1.',
+    pressedColour: 'aria-pressed:bg-fejl',
+    level: {
+      wide: beforeLevel,
+      phone: beforeLevelPhone,
+      alt: 'Tjekket Niveau viser Fejl: Villads Ketsby spiller på et for lavt rangeret hold i forhold til Storm Netkær.',
+    },
+    teams: [
+      { name: 'Hold 1', still: beforeTeam1, alt: '4. herresingle: Storm Netkær, 2121 point.' },
+      { name: 'Hold 2', still: beforeTeam2, alt: '1. herresingle: Villads Ketsby, 2243 point, markeret med rødt.' },
+    ],
+  },
+  {
+    id: 'after',
+    caption: 'De to har byttet plads, og tjekket er OK.',
+    pressedColour: 'aria-pressed:bg-ok',
+    level: { wide: afterLevel, phone: afterLevelPhone, alt: 'Tjekket Niveau viser OK.' },
+    teams: [
+      { name: 'Hold 1', still: afterTeam1, alt: '4. herresingle: Villads Ketsby, 2243 point.' },
+      { name: 'Hold 2', still: afterTeam2, alt: '1. herresingle: Storm Netkær, 2121 point.' },
+    ],
+  },
+];
+const opensOn = 'before';
+---
+
+<section id="check" aria-labelledby="check-heading" class="bg-pale">
+  <div class="section grid grid-cols-[minmax(0,1fr)] items-center gap-[22px] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-14 lg:gap-y-9">
+    <div>
+      <h2 id="check-heading">Står alle på det rigtige hold?</h2>
+      <p class="mt-[18px] mb-[26px] text-lg">Et sent afbud kan flytte spillere på flere hold, og så skal rækkefølgen passe igen. Nembadminton tjekker opstillingen, hver gang du ændrer den, og viser, hvilke spillere du skal se på.</p>
+      <div role="group" aria-label="Vis opstillingen før og efter byttet" class="grid gap-3">
+        {states.map(({ id, caption, pressedColour }) => (
+          <button type="button" data-show={id} aria-pressed={String(id === opensOn)} class:list={['box cursor-pointer px-5 py-4 text-left leading-[1.4] font-medium hover:not-aria-pressed:bg-faint', pressedColour]}>{caption}</button>
+        ))}
+      </div>
+    </div>
+    <!-- Both states share one grid cell, so the screen keeps its size. "invisible" also hides from screen readers. -->
+    <div class="screen grid px-2.5 pt-3 pb-5">
+      {states.map(({ id, level, teams }) => (
+        <div data-state={id} class:list={['col-start-1 row-start-1 flex flex-col', { invisible: id !== opensOn }]}>
+          <picture>
+            <source media={narrow} srcset={level.phone.src} width={level.phone.width} height={level.phone.height} />
+            <img src={level.wide.src} width={level.wide.width} height={level.wide.height} alt={level.alt} loading="lazy" class="w-full" />
+          </picture>
+          {teams.map(({ name, still, alt }) => (
+            <p class="px-3.5 pt-4 pb-1.5 text-[17px] font-bold first-of-type:mt-auto lg:px-5 lg:pt-6 lg:pb-2.5 lg:text-xl">{name}</p>
+            <!-- A phone shows the place, name and points at a readable size, and leaves out the app's buttons. -->
+            <img src={still.src} width={still.width} height={still.height} alt={alt} loading="lazy" class="w-full max-wide:aspect-[320/51] max-wide:object-cover max-wide:object-left" />
+          ))}
+        </div>
+      ))}
+    </div>
+    <p class="text-lg">Nembadminton tjekker også, om spillerne står i den rigtige rækkefølge i hver kategori på holdet.</p>
+    <p class="box px-6 py-5"><strong>Tjekkene er en hjælp, ikke en garanti.</strong> De dækker ikke alle regler, og ungdomsspilleres placering skal du selv vurdere. Klubben og træneren har altid ansvaret for opstillingen. <a href="https://app.nembadminton.dk/app/help/guides/lav-og-kontroller-den-officielle-holdopstilling" class="link">Læs, hvad tjekkene dækker</a></p>
+  </div>
+</section>
+
+<script>
+  const choices = document.querySelectorAll<HTMLButtonElement>('#check [data-show]');
+  const screens = document.querySelectorAll<HTMLElement>('#check [data-state]');
+
+  choices.forEach((choice) => {
+    choice.addEventListener('click', () => {
+      choices.forEach((other) => other.setAttribute('aria-pressed', String(other === choice)));
+      screens.forEach((screen) => screen.classList.toggle('invisible', screen.dataset.state !== choice.dataset.show));
+    });
+  });
+</script>

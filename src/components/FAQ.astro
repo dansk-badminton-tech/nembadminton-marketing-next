@@ -1,95 +1,36 @@
 ---
-const faqs = [
-	{
-		title: "Koster Nembadminton noget at bruge?",
-		description: "Nej. Nembadminton er gratis at bruge. Projektet drives på frivillig basis for at gøre arbejdet med klubbens hold lettere."
-	},
-	{
-		title: "Er Nembadminton relevant for min klub?",
-		description: "Nembadminton er til trænere og frivillige, der sætter klubbens hold. Regeltjek tager udgangspunkt i DH-turneringen. Spiller I i regionale serier, skal I være opmærksomme på deres egne regler og kampformater."
-	},
-	{
-		title: "Hvordan kommer vi i gang?",
-		description: 'Opret en bruger, tilknyt klubben til dit klubhus, og klargør en holdrunde med klubbens hold. <a href="https://app.nembadminton.dk/app/help/guides/opret-og-klargoer-en-holdrunde">Kom i gang med en holdrunde</a> i den offentlige Hjælp.',
-	},
-	{
-		title: "Hvor kommer spillerdata fra?",
-		description: 'Nembadminton henter spillere og ranglistepoint fra badmintonplayer.dk. Badminton Danmark har gjort data tilgængelige, og der er indgået en databehandleraftale. Dataadgangen betyder ikke, at Badminton Danmark har kontrolleret eller godkendt Nembadmintons beregninger. <a href="https://app.nembadminton.dk/app/help/about">Læs om projektet og dataadgangen</a>.',
-	},
-	{
-		title: "Kan vi stole på, at en opstilling med OK er korrekt?",
-		description: 'Kontrollerne hjælper med understøttede regler i DH-turneringen. Et OK er ikke en garanti for, at opstillingen overholder alle gældende regler. Det er stadig klubbens og trænerens ansvar at kontrollere opstillingen, blandt andet placeringen af ungdomsspillere. <a href="https://app.nembadminton.dk/app/help/guides/lav-og-kontroller-den-officielle-holdopstilling">Læs om kontroller og begrænsninger</a>.',
-	},
-	{
-		title: "Hvor finder jeg hjælp, hvis noget driller?",
-		description: 'Den offentlige Hjælp har vejledninger om blandt andet manglende spillere, ranglister og kontrol af opstillinger. <a href="https://app.nembadminton.dk/app/help/faq">Find svar og fejlhjælp</a>, eller <a href="https://app.nembadminton.dk/app/help/guides">se alle vejledninger</a>. Du kan læse dem uden at logge ind.',
-	}
+const guide = 'https://app.nembadminton.dk/app/help/guides/opret-og-klargoer-en-holdrunde';
+const questions = [
+  {
+    question: 'Hvad koster det?',
+    answer: 'Ingenting. Nembadminton bliver drevet af frivillige, og der er ingen kommercielle interesser bag.',
+  },
+  {
+    question: 'Passer det til vores klub?',
+    answer: 'Det passer bedst til klubber med flere hold og mindst ét i DH-turneringen. Spiller I kun i regionale serier, kan I også bruge det, men tjekkene følger DH-reglerne, så I skal selv holde øje med jeres egne. Deler I spillere med en anden klub, kan I tilknytte begge klubber.',
+  },
+  {
+    question: 'Hvordan kommer vi i gang?',
+    answer: 'Opret en bruger, og vælg din klub. Nembadminton henter spillerne fra badmintonplayer.dk, og så kan du oprette din første holdrunde.',
+    link: { href: guide, label: 'Se vejledningen' },
+  },
+  {
+    question: 'Hvor kommer spillernes data fra?',
+    answer: 'Fra badmintonplayer.dk. Nembadminton har en databehandleraftale med Badminton Danmark, som leverer data, men ikke har godkendt beregningerne.',
+  },
+  {
+    question: 'Skal spillerne have en bruger?',
+    answer: 'Nej. De kan melde afbud og se opstillingen via links uden at logge ind.',
+  },
 ];
 ---
 
-<div class="bg-white py-24 sm:py-32" id="faq">
-  <div class="mx-auto max-w-7xl px-6 lg:px-8">
-    <div class="mx-auto max-w-4xl divide-y divide-gray-900/10">
-      <h2 class="text-2xl font-bold leading-10 tracking-tight text-gray-900">Ofte stillede spørgsmål</h2>
-      <dl class="mt-10 space-y-6 divide-y divide-gray-900/10">
-        {faqs.map((faq, index) => (
-          <div class="pt-6">
-            <dt>
-              <button 
-                type="button" 
-                class="flex w-full items-start justify-between text-left text-gray-900 faq-button"
-                aria-controls={`faq-${index}`}
-                id={`faq-question-${index}`}
-                aria-expanded="false"
-                onclick={`toggleFAQ(${index})`}
-              >
-                <span class="text-base font-semibold leading-7">{faq.title}</span>
-                <span class="ml-6 flex h-7 items-center">
-                  <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
-                  </svg>
-                </span>
-              </button>
-            </dt>
-            <dd class="mt-2 pr-12 hidden faq-answer" id={`faq-${index}`} role="region" aria-labelledby={`faq-question-${index}`}>
-              <div class="text-base leading-7 text-gray-600" set:html={faq.description}></div>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  </div>
-</div>
-
-<script is:inline>
-  function toggleFAQ(index) {
-    const answer = document.getElementById(`faq-${index}`);
-    const button = answer?.previousElementSibling?.querySelector('.faq-button');
-    const icon = button?.querySelector('.faq-icon');
-    
-    if (answer && button && icon) {
-      const isOpen = answer.classList.contains('hidden');
-      
-      if (isOpen) {
-        answer.classList.remove('hidden');
-        button.setAttribute('aria-expanded', 'true');
-        icon.style.transform = 'rotate(45deg)';
-      } else {
-        answer.classList.add('hidden');
-        button.setAttribute('aria-expanded', 'false');
-        icon.style.transform = 'rotate(0deg)';
-      }
-    }
-  }
-</script>
-
-<style>
-  .faq-answer :global(a) {
-    color: #2563eb;
-    text-decoration: underline;
-  }
-  
-  .faq-answer :global(a:hover) {
-    color: #3b82f6;
-  }
-</style>
+<section id="faq" aria-labelledby="faq-heading" class="section max-w-[800px] pt-0">
+  <h2 id="faq-heading" class="mb-7 text-center">Spørgsmål</h2>
+  {questions.map(({ question, answer, link }, index) => (
+    <details open={index === 0} class="box mt-3 px-6">
+      <summary class="cursor-pointer rounded-lg py-4 text-[19px] font-semibold">{question}</summary>
+      <p class="pb-5">{answer}{link && <Fragment> <a href={link.href} class="link">{link.label}</a></Fragment>}</p>
+    </details>
+  ))}
+</section>

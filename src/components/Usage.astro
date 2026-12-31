@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import gentofte from '../assets/club-logos/gentofte.png';
+import greve from '../assets/club-logos/greve.png';
+import hvidovre from '../assets/club-logos/hvidovre.jpg';
+import hoejbjerg from '../assets/club-logos/hoejbjerg.png';
+import skovshoved from '../assets/club-logos/skovshoved.png';
+import vaerloese from '../assets/club-logos/vaerloese.png';
+import aalborgTriton from '../assets/club-logos/aalborg-triton.png';
+import esbjerg from '../assets/club-logos/esbjerg.png';
+import hilleroed from '../assets/club-logos/hilleroed.png';
+import viby from '../assets/club-logos/viby.png';
+import kmb2010 from '../assets/club-logos/kmb2010.png';
+import bc37Amager from '../assets/club-logos/bc37-amager.png';
+import gug from '../assets/club-logos/gug.png';
+import holbaek from '../assets/club-logos/holbaek.png';
+import dalumHjallese from '../assets/club-logos/dalum-hjallese.png';
+import dragoer from '../assets/club-logos/dragoer.jpg';
+import fkif from '../assets/club-logos/fkif.jpg';
+import aarhusAkademisk from '../assets/club-logos/aarhus-akademisk.jpg';
+import nbkAmager from '../assets/club-logos/nbk-amager.png';
+import valby from '../assets/club-logos/valby.svg';
+import vejgaard from '../assets/club-logos/vejgaard.jpg';
+import nyborg from '../assets/club-logos/nyborg.png';
+
+// Ordered by the league of each club's first team in 2026/2027. Check each season.
+const clubs = [
+  // Badmintonligaen
+  { name: 'Gentofte', logo: gentofte },
+  { name: 'Greve', logo: greve, dark: true },
+  { name: 'Hvidovre', logo: hvidovre },
+  { name: 'Højbjerg', logo: hoejbjerg },
+  { name: 'Skovshoved', logo: skovshoved },
+  { name: 'Værløse', logo: vaerloese },
+  // 1. division
+  { name: 'Aalborg Triton', logo: aalborgTriton },
+  { name: 'Esbjerg', logo: esbjerg },
+  { name: 'Hillerød', logo: hilleroed },
+  { name: 'Viby', logo: viby },
+  // 2. division
+  { name: 'KMB2010', logo: kmb2010 },
+  // 3. division
+  { name: 'BC37 Amager', logo: bc37Amager },
+  { name: 'Gug', logo: gug },
+  { name: 'Holbæk', logo: holbaek },
+  // Danmarksserien
+  { name: 'Dalum Hjallese', logo: dalumHjallese },
+  { name: 'Dragør', logo: dragoer },
+  { name: 'Frederiksbergkammeraternes Idrætsforening (FKIF)', logo: fkif },
+  // Regional series
+  { name: 'Aarhus Akademisk', logo: aarhusAkademisk },
+  { name: 'NBK Amager', logo: nbkAmager },
+  { name: 'Valby', logo: valby },
+  { name: 'Vejgaard', logo: vejgaard },
+  // League not found
+  { name: 'Nyborg', logo: nyborg },
+];
+---
+
+<section aria-labelledby="usage-heading" class="py-14 text-center">
+  <div class="px-[18px]">
+    <h2 id="usage-heading" class="heading-small">Over 40 klubber har oprettet mindst 3 holdrunder i denne sæson</h2>
+    <p class="mt-2.5">Opgjort 30. december 2026. Her er nogle af dem:</p>
+  </div>
+  <div class="roll mt-7 overflow-hidden">
+    <!-- Each list is at least as wide as the screen, so the row never runs out. -->
+    <div class="track flex w-max motion-reduce:w-auto">
+      {[false, true].map((repeat) => (
+        <ul class:list={['flex min-w-screen flex-none justify-around gap-4 pr-4 motion-reduce:min-w-0 motion-reduce:flex-1 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:px-[18px]', repeat && 'motion-reduce:hidden']} aria-hidden={repeat ? 'true' : undefined}>
+          {clubs.map(({ name, logo, dark }) => (
+            <li class:list={['tile grid size-[86px] flex-none place-items-center p-[9px] lg:size-28 lg:p-[11px]', dark && 'bg-black']}>
+              <Image src={logo} alt={repeat ? '' : name} loading="eager" fetchpriority="low" class="max-h-[62px] object-contain lg:max-h-[82px]" />
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <button type="button" id="logos-toggle" aria-label="Pause, klublogoer" class="mt-3.5 cursor-pointer p-2.5 text-sm link motion-reduce:hidden">Pause</button>
+</section>
+
+<style>
+  .track {
+    animation: roll 55s linear infinite;
+  }
+
+  .paused .track {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .roll:hover .track {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+    }
+  }
+
+  /* The second list is a copy of the first, so moving by one list is seamless. */
+  @keyframes roll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#logos-toggle')!;
+  const roll = document.querySelector<HTMLElement>('.roll')!;
+
+  toggle.addEventListener('click', () => {
+    const paused = roll.classList.toggle('paused');
+    const action = paused ? 'Afspil' : 'Pause';
+    toggle.textContent = action;
+    toggle.setAttribute('aria-label', `${action}, klublogoer`);
+  });
+</script>

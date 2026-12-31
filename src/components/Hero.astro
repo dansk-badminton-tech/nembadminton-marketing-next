@@ -1,44 +1,18 @@
 ---
-const tagline = "Sæt klubbens hold med hjælp til regeltjek";
-const subtitle = "Brug ranglistedata fra badmintonplayer.dk til at sammensætte holdene. Få hjælp til at kontrollere opstillingerne, og del dem med spillerne.";
+import Recording from './Recording.astro';
+import { signupUrl } from '../links';
 ---
 
-<div class="bg-gray-50" id="home">
-  <div class="relative isolate px-6 pt-24 lg:px-8">
-    <div class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">
-      <div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-blue-500 to-indigo-600 opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]"></div>
+<section id="home" aria-labelledby="home-heading" class="bg-brand">
+  <div class="section pt-2 pb-7 text-center lg:pt-[22px] lg:pb-7">
+    <h1 id="home-heading">Find fejl i holdopstillingen, før I spiller</h1>
+    <p class="mx-auto mt-3 max-w-[64ch] text-base lg:mt-4 lg:text-[17px]">Nembadminton tjekker rækkefølgen på holdet og mellem klubbens hold, mens du sætter dem. Tjekkene er lavet til DH-turneringen, og det er gratis at bruge.</p>
+    <div class="mt-4 flex flex-wrap justify-center gap-2 lg:mt-5 lg:gap-3">
+      <a href={signupUrl} class="btn">Opret gratis bruger</a>
+      <a href="#check" class="btn btn-alt">Se, hvordan det virker</a>
     </div>
-    <div class="mx-auto max-w-2xl py-24 sm:py-32 lg:py-36">
-      <div class="text-center">
-        <h1 class="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
-          {tagline}
-        </h1>
-        <p class="mt-6 text-lg leading-8 text-gray-600">
-          {subtitle}
-        </p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-6">
-          <a href="https://app.nembadminton.dk/app/sign-up" target="_self" rel="noopener noreferrer" class="rounded-md bg-blue-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors">
-            Opret gratis bruger
-          </a>
-          <a href="#workflow" class="text-sm font-semibold leading-6 text-gray-900 hover:text-blue-600 transition-colors">
-            Se, hvordan det virker <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="mt-6 text-center">
-          <p class="text-sm text-gray-600 mb-3">
-            Gratis og drevet på frivillig basis.
-          </p>
-          <span class="inline-flex items-center rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800 ring-1 ring-inset ring-green-600/20">
-            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.236 4.53L7.53 10.23a.75.75 0 00-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
-            </svg>
-            100% Gratis
-          </span>
-        </div>
-      </div>
-    </div>
-    <div class="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]" aria-hidden="true">
-      <div class="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-blue-500 to-indigo-600 opacity-20 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"></div>
+    <div class="mt-[18px] lg:mt-7">
+      <Recording />
     </div>
   </div>
-</div>
+</section>

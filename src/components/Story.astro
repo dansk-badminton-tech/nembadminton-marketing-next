@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import danielProfile from '../assets/daniel_fly_profile.jpeg';
+
+interface Props {
+  /** Shown only with the writer's name and club, and only once they have agreed. */
+  quote?: { text: string; name: string; club: string };
+}
+
+const { quote } = Astro.props;
+---
+
+<section id="story" aria-labelledby="story-heading" class="section max-w-[800px] text-center">
+  <Image src={danielProfile} alt="Daniel Fly Nygaard" width={210} height={210} densities={[1, 2]} class="mx-auto mb-[26px] size-[210px] rounded-full border-4 border-black" />
+  <h2 id="story-heading">Hvem står bag?</h2>
+  <p class="mt-[18px] text-[19px]">Jeg hedder Daniel Fly Nygaard. Jeg er programmør og badmintonentusiast, og i 2020 begyndte jeg at bygge Nembadminton. Jeg synes, at IT skal gøre det nemmere at være træner og frivillig i en badmintonklub. Derfor er Nembadminton gratis, og der er ingen kommercielle interesser bag. Koden ligger åbent på <a href="https://github.com/dansk-badminton-tech/nembadminton" class="link">GitHub</a>.</p>
+  <p class="mt-[18px] text-[19px]">Jesper Kamp har hjulpet med at fortolke reglerne for DH-turneringen.</p>
+  {quote?.text && quote.name && quote.club && (
+    <figure class="box mt-9 bg-brand px-[30px] py-6">
+      <blockquote class="text-[23px] leading-[1.35] font-semibold">“{quote.text}”</blockquote>
+      <figcaption class="mt-2">{quote.name}, {quote.club}</figcaption>
+    </figure>
+  )}
+</section>

@@ -1,58 +1,48 @@
 ---
+import { signupUrl } from '../links';
+
 const sections = [
-  { href: '#home', label: 'Hjem' },
-  { href: '#workflow', label: 'Sådan virker det' },
-  { href: '#features', label: 'Funktioner' },
-  { href: '#team', label: 'Om os' },
-  { href: '#faq', label: 'Spørgsmål og svar' },
-  { href: '#contact', label: 'Kontakt' },
+  { href: '#check', label: 'Sådan virker det' },
+  { href: '#story', label: 'Hvem står bag' },
+  { href: '#faq', label: 'Spørgsmål' },
 ];
+const login = 'https://app.nembadminton.dk/app/home-redirect';
 ---
 
-<header class="bg-white fixed w-full top-0 z-50 shadow-sm">
-  <nav class="mx-auto flex max-w-7xl items-center justify-between gap-3 p-6 lg:px-6 xl:gap-6 xl:px-8" aria-label="Hovednavigation">
-    <a href="#home" class="-m-1.5 p-1.5 flex shrink-0 items-center">
-      <img class="h-8 w-auto" src="/logo.svg" alt="" />
-      <span class="ml-3 text-lg font-bold text-gray-900 xl:text-xl">Nembadminton</span>
-    </a>
-    <button id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden -m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700">
-      <span id="mobile-menu-label" class="sr-only">Åbn menu</span>
-      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-      </svg>
-    </button>
-    <div class="hidden lg:flex lg:gap-x-3 xl:gap-x-6">
+<header class="bg-brand">
+  <div class="relative mx-auto max-w-[1160px] px-[18px] py-4">
+    <nav class="flex items-center gap-7" aria-label="Hovednavigation">
+      <a href="#" class="mr-auto flex items-center gap-2.5 text-[19px] font-bold">
+        <img class="size-11 rounded-full bg-white p-1.5" src="/logo.svg" alt="" width="44" height="44" />
+        Nembadminton
+      </a>
+      <div class="hidden gap-[26px] text-[15px] font-medium lg:flex">
+        {sections.map(({ href, label }) => (
+          <a href={href} class="underline-offset-[5px] hover:underline">{label}</a>
+        ))}
+        <a href={login} class="underline-offset-[5px] hover:underline">Log ind</a>
+      </div>
+      <a href={signupUrl} class="btn btn-small max-lg:hidden">Opret gratis bruger</a>
+      <button id="mobile-menu-toggle" type="button" aria-label="Åbn menu" aria-expanded="false" aria-controls="mobile-menu" class="cursor-pointer py-3 font-semibold lg:hidden">Menu</button>
+    </nav>
+    <nav id="mobile-menu" aria-label="Mobilnavigation" hidden class="box absolute top-full right-[18px] z-20 w-64 px-[18px] py-2 lg:hidden">
       {sections.map(({ href, label }) => (
-        <a href={href} class="text-sm font-semibold leading-6 text-gray-900 hover:text-blue-600 transition-colors">{label}</a>
+        <a href={href} class="block py-[11px]">{label}</a>
       ))}
-    </div>
-    <div class="hidden lg:flex lg:gap-x-2 xl:gap-x-4 shrink-0">
-      <a href="https://app.nembadminton.dk/app/sign-up" class="rounded-md bg-blue-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 transition-colors">Opret gratis bruger</a>
-      <a href="https://app.nembadminton.dk/app/home-redirect" class="rounded-md border border-gray-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm hover:bg-gray-50 transition-colors">Log ind</a>
-    </div>
-  </nav>
-  <nav id="mobile-menu" aria-label="Mobilnavigation" hidden class="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-gray-100 px-6 pb-6">
-    <div class="space-y-2 py-4">
-      {sections.map(({ href, label }) => (
-        <a href={href} class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50">{label}</a>
-      ))}
-    </div>
-    <div class="space-y-2">
-      <a href="https://app.nembadminton.dk/app/sign-up" class="block rounded-lg bg-blue-600 px-3 py-2.5 text-base font-semibold leading-7 text-white hover:bg-blue-500 transition-colors text-center">Opret gratis bruger</a>
-      <a href="https://app.nembadminton.dk/app/home-redirect" class="block rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50 transition-colors text-center">Log ind</a>
-    </div>
-  </nav>
+      <a href={login} class="block py-[11px]">Log ind</a>
+      <a href={signupUrl} class="btn my-2">Opret gratis bruger</a>
+    </nav>
+  </div>
 </header>
 
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('#mobile-menu-toggle')!;
   const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
-  const label = document.querySelector<HTMLElement>('#mobile-menu-label')!;
 
   function setOpen(open: boolean, restoreFocus = false) {
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? 'Luk menu' : 'Åbn menu';
+    toggle.setAttribute('aria-label', open ? 'Luk menu' : 'Åbn menu');
     if (restoreFocus) toggle.focus();
   }
 
@@ -72,11 +62,14 @@ const sections = [
       }
     });
   });
-  document.addEventListener('click', (event) => {
-    if (!menu.hidden && event.target instanceof Node && !menu.contains(event.target) && !toggle.contains(event.target)) {
-      setOpen(false);
-    }
-  });
+  // "focusin": the open menu would cover the next control the keyboard reaches.
+  for (const type of ['click', 'focusin']) {
+    document.addEventListener(type, ({ target }) => {
+      if (!menu.hidden && target instanceof Node && !menu.contains(target) && !toggle.contains(target)) {
+        setOpen(false);
+      }
+    });
+  }
   matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
     if (event.matches) setOpen(false);
   });

@@ -1,0 +1,15 @@
+---
+import { signupUrl } from '../links';
+---
+
+<section aria-labelledby="ending-heading" class="relative bg-brand">
+  <!-- The logo reaches down behind the footer, which is the same blue. -->
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[316px] overflow-hidden lg:h-[596px]">
+    <img class="absolute top-4 -right-2.5 size-[300px] max-w-none lg:top-9 lg:right-[max(-40px,calc(50vw-640px))] lg:size-[560px]" src="/logo.svg" alt="" width="560" height="560" />
+  </div>
+  <div class="section relative pt-[330px] lg:pt-[110px] lg:pb-[70px]">
+    <h2 id="ending-heading" class="mb-7 max-w-[10ch] heading-large">Prøv det til næste holdrunde</h2>
+    <a href={signupUrl} class="btn">Opret gratis bruger</a>
+    <p class="mt-5">Har du et spørgsmål? Skriv til <a href="mailto:info@nembadminton.dk" class="link">info@nembadminton.dk</a>.</p>
+  </div>
+</section>
